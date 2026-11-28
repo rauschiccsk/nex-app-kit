@@ -7,6 +7,10 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.24.1
+- `[zmena]` **Katalóg krokov Sprievodcu má v kostre vlastný súbor** `frontend/src/guide.ts` (`export const guide:
+  GuideCatalog`, so vzorom kroku); `app.ts` ho dáva rámu. Tam ho hľadá aj kontrola kokpitu pred Overením. (DEV-536)
+
 ## v0.24.0
 - `[nové]` **Sprievodca.** Aplikácia na šablóne má Sprievodcu, kým manifest nepovie `"guide": false`, a ukáže ho, keď
   jej katalóg má aspoň jeden krok (bez krokov ostáva „Ako začať“ s písanou príručkou). „Ako začať“ je potom

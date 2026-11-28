@@ -80,6 +80,7 @@ aplikácie, opýta sa, keď cieľ nie je jasný, krátko povie kroky a ponúkne 
 kroku, zvýrazní jeho tlačidlo, povie vetu, čo urobiť, a sám pokračuje, keď je krok hotový. **Kliká vždy človek.**
 
 Cestu skladá Claude **výhradne z katalógu krokov**, ktorý dáva aplikácia v `defineApp(manifest, { guide: katalóg })`
+— v kostre je katalóg vo `frontend/src/guide.ts` (`export const guide: GuideCatalog`), kde ho hľadá aj kontrola kokpitu
 (typy `GuideCatalog`, `GuideStep` z `nex-app-kit`); server krok mimo katalógu, neexistujúci objekt aj poradie, ktoré
 preskočí potrebný krok, odmietne. Každý krok:
 

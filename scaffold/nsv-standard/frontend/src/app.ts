@@ -4,11 +4,10 @@
 import { defineApp } from "nex-app-kit";
 
 import data from "../app.manifest.json";
+import { guide } from "./guide";
 import { messages } from "./locales";
 
 // DEV-394: the app's own texts (src/locales) — every text a person reads; the frame says them in the person's language.
-// DEV-535: the catalog of steps Sprievodca leads a person through — every important action of the app, with its screen,
-// its button (data-guide) and the checks whether it can be done and is done (KONTRAKT.md → Sprievodca). Until it has a
-// step, the frame keeps „Ako začať“ with the written guide:
-//   defineApp(data, { messages, guide: { steps: [...], subjects: { ... } } })
-export const manifest = defineApp(data, { messages, guide: { steps: [] } });
+// DEV-535: the catalog of steps Sprievodca leads a person through (src/guide.ts). Until it has a step, the frame keeps
+// „Ako začať“ with the written guide.
+export const manifest = defineApp(data, { messages, guide });
