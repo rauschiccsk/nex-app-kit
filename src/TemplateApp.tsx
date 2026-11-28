@@ -12,7 +12,15 @@
 //     </TemplateApp>
 //   </BrowserRouter>
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ApiError, createApiClient, I18nProvider, onServerChange, registerAuthCallback, type ApiClient } from "nex-shared";
+import {
+  ApiError,
+  createApiClient,
+  I18nProvider,
+  onServerChange,
+  registerAuthCallback,
+  rememberLaunchWindow,
+  type ApiClient,
+} from "nex-shared";
 
 import { FrameContext, type Frame } from "./frame/FrameContext";
 import { createLayoutStore } from "./frame/layoutStore";
@@ -81,6 +89,10 @@ export function TemplateApp({ manifest, client, frontendVersion, overview, child
   // DEV-377: whom this installation serves — the window, the panel, the sign-in card and a UAT's band say it.
   const installation = useInstallation(api);
   useInstallationWindow(manifest.name, installation);
+  // DEV-341 — a window NEX Manager launched comes back where the person left it, in every app on the template, from its
+  // first version: the frame turns it on, no app has to (NEX Inbox did it itself, DEV-142). Only in a window NEX Manager
+  // named (``nexlaunch_…``) — a tab and the Vizuál preview are never moved; an app's own call changes nothing more.
+  useEffect(() => rememberLaunchWindow(), []);
   const [layout] = useState(() => createLayoutStore(api));
   const [session, setSession] = useState<Session>({ kind: "loading" });
 

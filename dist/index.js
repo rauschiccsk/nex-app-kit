@@ -215,7 +215,14 @@ function duplicates(values) {
 
 // src/TemplateApp.tsx
 import { useCallback as useCallback5, useEffect as useEffect12, useMemo as useMemo5, useState as useState12 } from "react";
-import { ApiError, createApiClient, I18nProvider, onServerChange, registerAuthCallback } from "nex-shared";
+import {
+  ApiError,
+  createApiClient,
+  I18nProvider,
+  onServerChange,
+  registerAuthCallback,
+  rememberLaunchWindow
+} from "nex-shared";
 
 // src/frame/FrameContext.ts
 import { createContext, useContext } from "react";
@@ -2153,6 +2160,7 @@ function TemplateApp({ manifest, client, frontendVersion, overview, children }) 
   const api = useMemo5(() => createStandardApi(client ?? sameOriginClient()), [client]);
   const installation = useInstallation(api);
   useInstallationWindow(manifest.name, installation);
+  useEffect12(() => rememberLaunchWindow(), []);
   const [layout] = useState12(() => createLayoutStore(api));
   const [session, setSession] = useState12({ kind: "loading" });
   const ask = useCallback5(() => {
