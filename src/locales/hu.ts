@@ -79,6 +79,7 @@ export const kitHu: Record<KitMessageKey, Message> = {
   "kit.web.register.sent": "A kérelmet megkaptuk. Akkor jelentkezhet be, amikor a rendszergazda jóváhagyja.",
   "kit.web.register.toSignIn": "Vissza a bejelentkezéshez",
   "kit.web.signOut": "Kijelentkezés",
+  "kit.web.home": "Kezdőlap",
   "kit.place.howTo": "Hogyan csináljam",
   "kit.guiding.name": "Kalauz",
   "kit.guiding.intro": "Írja meg, mit szeretne tenni. Megnézem, hol tart az alkalmazás, és ha kéri, lépésről lépésre végigvezetem.",

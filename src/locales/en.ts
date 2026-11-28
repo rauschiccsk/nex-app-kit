@@ -79,6 +79,7 @@ export const kitEn: Record<KitMessageKey, Message> = {
   "kit.web.register.sent": "We have received your request. You can sign in once the administrator approves it.",
   "kit.web.register.toSignIn": "Back to sign in",
   "kit.web.signOut": "Sign out",
+  "kit.web.home": "Home",
   "kit.place.howTo": "How to",
   "kit.guiding.name": "Guide",
   "kit.guiding.intro": "Write what you want to do. I will look at where the app stands and, if you like, lead you step by step.",

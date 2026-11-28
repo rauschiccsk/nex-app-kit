@@ -3,14 +3,13 @@
 // had, step by step; a left-panel entry (or a template screen) starts a new walk, so its screen has none. NEX DualBook
 // 0.1.0, Vizuál 26.11.2026 — the Director: „Chcel by som mať všade možnosť vrátiť sa na predchádzajúcu obrazovku …
 // hore máme šípku do lava a napísaný názov predchádzajúcej obrazovky.“ — „…pre všetky nové projekty“.
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Page, type PageWidth } from "nex-shared";
 
-import { useFrame } from "../frame/FrameContext";
 import { useKitT } from "../i18n";
-import { TEMPLATE_PATHS } from "../manifest";
 import { useNavHistory } from "./navHistory";
+import { useWalkStarts } from "./walkStarts";
 
 export interface KitPageProps {
   title: ReactNode;
@@ -25,15 +24,11 @@ export interface KitPageProps {
 /** „← <previous screen>“ — nothing on a screen that starts a walk. */
 export function KitBackLink({ label }: { label: string }) {
   const t = useKitT();
-  const { manifest } = useFrame();
   const location = useLocation();
   const navigate = useNavigate();
   const { stack, visit } = useNavHistory();
   const path = `${location.pathname}${location.search}`;
-  const starts = useMemo(
-    () => new Set<string>([...TEMPLATE_PATHS, ...manifest.nav.map((entry) => entry.path)]),
-    [manifest.nav],
-  );
+  const starts = useWalkStarts();
 
   useEffect(() => {
     visit({ pathname: location.pathname, path, label }, starts.has(location.pathname));

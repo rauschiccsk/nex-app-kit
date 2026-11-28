@@ -3,12 +3,12 @@
 // administrator the administration. The Director on the proposal: „Súhlasím“; 03.11.2026: „…každú požiadavku na
 // registráciu musí schváliť človek - administrátor.“
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route } from "react-router-dom";
+import { Link, MemoryRouter, Route } from "react-router-dom";
 import { ApiError } from "nex-shared";
 
-import { WebApp, defineApp } from "../src";
+import { KitPage, WebApp, defineApp } from "../src";
 import type { WebAccountRead } from "../src/standard-api";
-import { BASE, PLAIN_USER, fakeClient, renderApp } from "./helpers";
+import { BASE, PLAIN_USER, fakeClient, panelEntries, renderApp } from "./helpers";
 
 const WAITING: WebAccountRead = {
   id: "w1",
@@ -126,5 +126,74 @@ describe("the web (DEV-523)", () => {
   it("the app's own web pages are there for the signed-in person", async () => {
     renderWeb({ "GET /web/auth/me": ACTIVE }, "/zaznamy");
     expect(await screen.findByText("Záznamy")).toBeInTheDocument();
+  });
+});
+
+// DEV-525 — the web's frame draws its menu from the web's manifest, as the administration does; no app builds its own.
+// 27.11.2026 orthodox-register 0.1.0: the Staviteľ built a WebNav of his own, because the frame had only a top bar.
+const WITH_MENU = defineApp({
+  ...BASE,
+  name: "Orthodox Register",
+  initials: "OR",
+  web: true,
+  nav: [
+    { label: "Matriky", path: "/matriky", icon: "📜" },
+    { label: "Hľadanie", path: "/hladanie", icon: "🔎" },
+    { label: "Len správca", path: "/sprava", icon: "🛠", adminOnly: true },
+  ],
+});
+
+function renderWebWithMenu(path = "/") {
+  const fake = fakeClient({ "GET /web/auth/me": ACTIVE } as never);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <WebApp manifest={WITH_MENU} client={fake.client} home={<p>Vitajte na webe</p>}>
+        <Route
+          path="/matriky"
+          element={
+            <KitPage title="Matriky">
+              <Link to="/matriky/12">Matrika 12</Link>
+            </KitPage>
+          }
+        />
+        <Route path="/matriky/:id" element={<KitPage title="Matrika 12">Zápisy</KitPage>} />
+        <Route path="/hladanie" element={<KitPage title="Hľadanie">Hľadať</KitPage>} />
+      </WebApp>
+    </MemoryRouter>,
+  );
+  return fake;
+}
+
+describe("the web's menu (DEV-525)", () => {
+  it("the left panel has Úvod and the web's own entries — none for administrators only", async () => {
+    renderWebWithMenu();
+    await screen.findByText("Vitajte na webe");
+
+    expect(panelEntries()).toEqual(["Úvod", "Matriky", "Hľadanie"]);
+  });
+
+  it("an entry opens its screen, and the top bar names the place", async () => {
+    renderWebWithMenu();
+    await screen.findByText("Vitajte na webe");
+
+    fireEvent.click(within(document.querySelector("aside nav") as HTMLElement).getByText("Hľadanie"));
+
+    expect(await screen.findByText("Hľadať")).toBeInTheDocument();
+    expect(within(document.querySelector("header") as HTMLElement).getByText("Hľadanie")).toBeInTheDocument();
+  });
+
+  it("a screen of the web has the way back to the one before, as in the administration", async () => {
+    renderWebWithMenu();
+    await screen.findByText("Vitajte na webe");
+    fireEvent.click(within(document.querySelector("aside nav") as HTMLElement).getByText("Matriky"));
+
+    // An entry of the menu starts a walk: no way back to Úvod on it.
+    await screen.findByText("Matrika 12");
+    expect(screen.queryByRole("button", { name: /^Späť na:/ })).toBeNull();
+    fireEvent.click(screen.getByText("Matrika 12"));
+
+    expect(await screen.findByText("Zápisy")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Späť na: Matriky" }));
+    expect(await screen.findByRole("link", { name: "Matrika 12" })).toBeInTheDocument();
   });
 });

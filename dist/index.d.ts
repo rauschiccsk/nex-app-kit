@@ -189,6 +189,7 @@ declare const kitSk: {
     "kit.web.register.sent": string;
     "kit.web.register.toSignIn": string;
     "kit.web.signOut": string;
+    "kit.web.home": string;
     "kit.place.howTo": string;
     "kit.guiding.name": string;
     "kit.guiding.intro": string;

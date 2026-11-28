@@ -16,19 +16,19 @@ import { guided } from "../../guide/catalog";
 import { gettingStartedPlace, TEMPLATE_PLACES } from "./places";
 import { useKitT } from "../../i18n";
 
-function useIsActive() {
+export function useIsActive() {
   const { pathname } = useLocation();
   return (path: string) => (path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`));
 }
 
-function CountedEntry({ entry, active, onClick }: { entry: NavEntry; active: boolean; onClick: () => void }) {
+export function CountedEntry({ entry, active, onClick }: { entry: NavEntry; active: boolean; onClick: () => void }) {
   const t = useKitT();
   const count = entry.useCount?.() ?? undefined;
   return <NavItem icon={<NavIcon glyph={entry.icon} />} label={t(entry.label)} active={active} onClick={onClick} count={count ?? undefined} />;
 }
 
 /** DEV-257: an entry only some people have — its hook decides; not shown until it says yes. */
-function VisibleEntry({ entry, children }: { entry: NavEntry & { useVisible: () => boolean | null | undefined }; children: ReactNode }) {
+export function VisibleEntry({ entry, children }: { entry: NavEntry & { useVisible: () => boolean | null | undefined }; children: ReactNode }) {
   return entry.useVisible() === true ? <>{children}</> : null;
 }
 

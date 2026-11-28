@@ -344,6 +344,7 @@ var kitEn = {
   "kit.web.register.sent": "We have received your request. You can sign in once the administrator approves it.",
   "kit.web.register.toSignIn": "Back to sign in",
   "kit.web.signOut": "Sign out",
+  "kit.web.home": "Home",
   "kit.place.howTo": "How to",
   "kit.guiding.name": "Guide",
   "kit.guiding.intro": "Write what you want to do. I will look at where the app stands and, if you like, lead you step by step.",
@@ -479,6 +480,7 @@ var kitHu = {
   "kit.web.register.sent": "A k\xE9relmet megkaptuk. Akkor jelentkezhet be, amikor a rendszergazda j\xF3v\xE1hagyja.",
   "kit.web.register.toSignIn": "Vissza a bejelentkez\xE9shez",
   "kit.web.signOut": "Kijelentkez\xE9s",
+  "kit.web.home": "Kezd\u0151lap",
   "kit.place.howTo": "Hogyan csin\xE1ljam",
   "kit.guiding.name": "Kalauz",
   "kit.guiding.intro": "\xCDrja meg, mit szeretne tenni. Megn\xE9zem, hol tart az alkalmaz\xE1s, \xE9s ha k\xE9ri, l\xE9p\xE9sr\u0151l l\xE9p\xE9sre v\xE9gigvezetem.",
@@ -614,6 +616,7 @@ var kitSk = {
   "kit.web.register.sent": "\u017Diados\u0165 sme prijali. Prihl\xE1si\u0165 sa budete m\xF4c\u0165, ke\u010F ju spr\xE1vca schv\xE1li.",
   "kit.web.register.toSignIn": "Sp\xE4\u0165 na prihl\xE1senie",
   "kit.web.signOut": "Odhl\xE1si\u0165 sa",
+  "kit.web.home": "\xDAvod",
   "kit.place.howTo": "Ako urobi\u0165",
   "kit.guiding.name": "Sprievodca",
   "kit.guiding.intro": "Nap\xED\u0161te, \u010Do chcete urobi\u0165. Pozriem, kde aplik\xE1cia stoj\xED, a ak chcete, povediem v\xE1s krok za krokom.",
@@ -2047,10 +2050,13 @@ function placeLabel(pathname, manifest) {
     ...manifest.modules.flatMap((id) => MODULES[id] ? [MODULES[id]] : []),
     ...manifest.nav
   ];
+  return labelAmong(pathname, places, manifest.name);
+}
+function labelAmong(pathname, places, fallback) {
   const exact = places.find((p) => p.path === pathname);
   if (exact) return exact.label;
   const under = places.filter((p) => p.path !== "/" && pathname.startsWith(`${p.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
-  return under?.label ?? manifest.name;
+  return under?.label ?? fallback;
 }
 function NsvTopbar() {
   const t = useKitT();
@@ -2238,30 +2244,54 @@ function TemplateApp({ manifest, client, frontendVersion, overview, children }) 
 }
 
 // src/web/WebApp.tsx
-import { createContext as createContext4, useContext as useContext4, useEffect as useEffect13, useMemo as useMemo6, useState as useState13 } from "react";
-import { Link as Link2, Route as Route2, Routes as Routes2 } from "react-router-dom";
+import { createContext as createContext5, useContext as useContext5, useEffect as useEffect13, useMemo as useMemo7, useState as useState13 } from "react";
+import { Link as Link2, Route as Route2, Routes as Routes2, useLocation as useLocation4, useNavigate as useNavigate3 } from "react-router-dom";
 import {
+  AppShell as AppShell2,
+  Brand as Brand3,
   Button as Button5,
   Card as Card5,
   createApiClient as createApiClient2,
   FormField,
+  Header as Header2,
   I18nProvider as I18nProvider2,
   Input,
-  PasswordInput as PasswordInput2
+  NavIcon as NavIcon2,
+  NavItem as NavItem2,
+  PasswordInput as PasswordInput2,
+  Sidebar as Sidebar2,
+  useShell as useShell2
 } from "nex-shared";
+
+// src/screens/walkStarts.ts
+import { createContext as createContext4, useContext as useContext4, useMemo as useMemo6 } from "react";
+var WalkStartsContext = createContext4(null);
+function useWalkStarts() {
+  const said = useContext4(WalkStartsContext);
+  const frame = useContext4(FrameContext);
+  const nav = frame?.manifest.nav;
+  return useMemo6(() => new Set(said ?? [...TEMPLATE_PATHS, ...(nav ?? []).map((entry) => entry.path)]), [said, nav]);
+}
+
+// src/web/WebApp.tsx
 import { jsx as jsx20, jsxs as jsxs16 } from "react/jsx-runtime";
-var WebFrameContext = createContext4(null);
+var WebFrameContext = createContext5(null);
 function useWebAccount() {
-  const frame = useContext4(WebFrameContext);
+  const frame = useContext5(WebFrameContext);
   if (!frame) throw new Error("useWebAccount works inside <WebApp> only");
   return frame;
+}
+var WEB_HOME = { path: "/", label: "kit.web.home", icon: "\u{1F3E0}" };
+function webPlaces(manifest) {
+  return [WEB_HOME, ...manifest.nav.filter((entry) => !entry.adminOnly)];
 }
 function defaultClient() {
   return createApiClient2({ baseUrl: "", apiPrefix: "/api/v1", getToken: () => null });
 }
 function WebApp({ manifest, client, home, children }) {
-  const api = useMemo6(() => createStandardApi(client ?? defaultClient()), [client]);
-  const messages = useMemo6(() => mergeMessages(manifest.messages), [manifest]);
+  const api = useMemo7(() => createStandardApi(client ?? defaultClient()), [client]);
+  const messages = useMemo7(() => mergeMessages(manifest.messages), [manifest]);
+  const walkStarts = useMemo7(() => webPlaces(manifest).map((place) => place.path), [manifest]);
   const [account, setAccount] = useState13(void 0);
   useEffect13(() => {
     let alive = true;
@@ -2273,35 +2303,76 @@ function WebApp({ manifest, client, home, children }) {
   return /* @__PURE__ */ jsx20(I18nProvider2, { language: manifest.languages[0] ?? "sk", messages, children: /* @__PURE__ */ jsx20("div", { className: "min-h-full bg-[var(--color-canvas)] text-[var(--color-text-primary)]", children: account === void 0 ? null : account === null ? /* @__PURE__ */ jsxs16(Routes2, { children: [
     /* @__PURE__ */ jsx20(Route2, { path: "/register", element: /* @__PURE__ */ jsx20(RegisterPage, { manifest, api }) }),
     /* @__PURE__ */ jsx20(Route2, { path: "*", element: /* @__PURE__ */ jsx20(SignInPage, { manifest, api, onSignedIn: setAccount }) })
-  ] }) : /* @__PURE__ */ jsxs16(WebFrameContext.Provider, { value: { account, api }, children: [
-    /* @__PURE__ */ jsx20(TopBar, { manifest, account, onSignedOut: () => setAccount(null) }),
-    /* @__PURE__ */ jsx20("main", { className: "mx-auto w-full max-w-5xl px-4 py-6", children: /* @__PURE__ */ jsxs16(Routes2, { children: [
-      /* @__PURE__ */ jsx20(Route2, { path: "/", element: home }),
-      children
-    ] }) })
-  ] }) }) });
+  ] }) : /* @__PURE__ */ jsx20(WebFrameContext.Provider, { value: { account, api }, children: /* @__PURE__ */ jsx20(WalkStartsContext.Provider, { value: walkStarts, children: /* @__PURE__ */ jsx20(
+    AppShell2,
+    {
+      sidebar: /* @__PURE__ */ jsx20(WebSidebar, { manifest }),
+      header: /* @__PURE__ */ jsx20(TopBar, { manifest, account, onSignedOut: () => setAccount(null) }),
+      children: /* @__PURE__ */ jsx20("div", { className: "mx-auto w-full max-w-5xl px-4 py-6", children: /* @__PURE__ */ jsxs16(Routes2, { children: [
+        /* @__PURE__ */ jsx20(Route2, { path: "/", element: home }),
+        children
+      ] }) })
+    }
+  ) }) }) }) });
+}
+function WebSidebar({ manifest }) {
+  const t = useKitT();
+  const navigate = useNavigate3();
+  const isActive = useIsActive();
+  const { narrow } = useShell2();
+  const [collapsed, setCollapsed] = useState13(false);
+  return /* @__PURE__ */ jsx20(
+    Sidebar2,
+    {
+      collapsed: collapsed && !narrow,
+      onToggleCollapse: () => setCollapsed((was) => !was),
+      logo: /* @__PURE__ */ jsx20(Brand3, { initials: manifest.initials, name: manifest.name }),
+      dense: true,
+      children: webPlaces(manifest).map((entry) => {
+        const shown = entry.useCount ? /* @__PURE__ */ jsx20(CountedEntry, { entry, active: isActive(entry.path), onClick: () => navigate(entry.path) }, entry.path) : /* @__PURE__ */ jsx20(
+          NavItem2,
+          {
+            icon: /* @__PURE__ */ jsx20(NavIcon2, { glyph: entry.icon }),
+            label: t(entry.label),
+            active: isActive(entry.path),
+            onClick: () => navigate(entry.path)
+          },
+          entry.path
+        );
+        const { useVisible } = entry;
+        return useVisible ? /* @__PURE__ */ jsx20(VisibleEntry, { entry: { ...entry, useVisible }, children: shown }, entry.path) : shown;
+      })
+    }
+  );
 }
 function TopBar({ manifest, account, onSignedOut }) {
   const t = useKitT();
   const { api } = useWebAccount();
+  const { pathname } = useLocation4();
   const name = [account.first_name, account.last_name].filter(Boolean).join(" ") || account.email;
-  return /* @__PURE__ */ jsxs16("header", { className: "flex items-center justify-between gap-4 border-b border-[var(--color-border-default)] px-4 py-3", children: [
-    /* @__PURE__ */ jsx20("span", { className: "font-semibold", children: manifest.name }),
-    /* @__PURE__ */ jsxs16("span", { className: "flex items-center gap-3 text-sm", children: [
-      /* @__PURE__ */ jsx20("span", { className: "text-[var(--color-text-secondary)]", children: name }),
-      /* @__PURE__ */ jsx20(
-        Button5,
-        {
-          size: "sm",
-          variant: "secondary",
-          onClick: () => {
-            void api.webLogout().finally(onSignedOut);
-          },
-          children: t("kit.web.signOut")
-        }
-      )
-    ] })
-  ] });
+  return /* @__PURE__ */ jsx20(
+    Header2,
+    {
+      left: /* @__PURE__ */ jsxs16("div", { className: "flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-xs text-[var(--color-text-muted)]", children: [
+        /* @__PURE__ */ jsx20("span", { children: "/" }),
+        /* @__PURE__ */ jsx20("span", { className: "truncate text-[var(--color-text-secondary)]", children: t(labelAmong(pathname, webPlaces(manifest), manifest.name)) })
+      ] }),
+      right: /* @__PURE__ */ jsxs16("span", { className: "flex items-center gap-3 text-sm", children: [
+        /* @__PURE__ */ jsx20("span", { className: "text-[var(--color-text-secondary)]", children: name }),
+        /* @__PURE__ */ jsx20(
+          Button5,
+          {
+            size: "sm",
+            variant: "secondary",
+            onClick: () => {
+              void api.webLogout().finally(onSignedOut);
+            },
+            children: t("kit.web.signOut")
+          }
+        )
+      ] })
+    }
+  );
 }
 function Centered2({ title, children }) {
   return /* @__PURE__ */ jsx20("div", { className: "flex min-h-full items-start justify-center px-4 py-12", children: /* @__PURE__ */ jsxs16(Card5, { className: "w-full max-w-sm p-6", children: [
@@ -2375,8 +2446,8 @@ function RegisterPage({ manifest, api }) {
 }
 
 // src/screens/KitPage.tsx
-import { useEffect as useEffect14, useMemo as useMemo7 } from "react";
-import { useLocation as useLocation4, useNavigate as useNavigate3 } from "react-router-dom";
+import { useEffect as useEffect14 } from "react";
+import { useLocation as useLocation5, useNavigate as useNavigate4 } from "react-router-dom";
 import { Page as Page4 } from "nex-shared";
 
 // src/screens/navHistory.ts
@@ -2395,15 +2466,11 @@ var useNavHistory = create2((set) => ({
 import { Fragment as Fragment4, jsx as jsx21, jsxs as jsxs17 } from "react/jsx-runtime";
 function KitBackLink({ label }) {
   const t = useKitT();
-  const { manifest } = useFrame();
-  const location = useLocation4();
-  const navigate = useNavigate3();
+  const location = useLocation5();
+  const navigate = useNavigate4();
   const { stack, visit } = useNavHistory();
   const path = `${location.pathname}${location.search}`;
-  const starts = useMemo7(
-    () => /* @__PURE__ */ new Set([...TEMPLATE_PATHS, ...manifest.nav.map((entry) => entry.path)]),
-    [manifest.nav]
-  );
+  const starts = useWalkStarts();
   useEffect14(() => {
     visit({ pathname: location.pathname, path, label }, starts.has(location.pathname));
   }, [location.pathname, path, label, starts, visit]);

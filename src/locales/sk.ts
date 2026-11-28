@@ -76,6 +76,7 @@ export const kitSk = {
   "kit.web.register.sent": "Žiadosť sme prijali. Prihlásiť sa budete môcť, keď ju správca schváli.",
   "kit.web.register.toSignIn": "Späť na prihlásenie",
   "kit.web.signOut": "Odhlásiť sa",
+  "kit.web.home": "Úvod",
   "kit.place.howTo": "Ako urobiť",
   "kit.guiding.name": "Sprievodca",
   "kit.guiding.intro": "Napíšte, čo chcete urobiť. Pozriem, kde aplikácia stojí, a ak chcete, povediem vás krok za krokom.",

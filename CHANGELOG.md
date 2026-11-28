@@ -7,6 +7,19 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.25.0
+- `[nové]` **Okno spustené z NEX Managera si pamätá, kde ho človek nechal.** Rám pri štarte zapne pamäť okna
+  (nex-shared `rememberLaunchWindow`) každej aplikácii — poloha a veľkosť; okno nechané na celú obrazovku sa
+  roztiahne na celú dostupnú plochu. Len v okne, ktoré otvoril NEX Manager; karta prehliadača ani náhľad Vizuálu sa
+  nehýbu. Kit aj kostra na nex-shared v0.44.1 (druhé volanie v aplikácii nič nezdvojí). (DEV-341)
+- `[vzhľad]` **Web má ponuku zo šablóny.** Rám webu `WebApp` kreslí ten istý rám ako administrácia: ľavý panel s
+  „Úvod“ a položkami z manifestu webu (`nav`), na telefóne za tlačidlom ponuky; hore miesto, meno konta a „Odhlásiť
+  sa“; `KitPage` má cestu späť aj na webe. Kostra webu stráži, že každá obrazovka webu má položku v ponuke
+  (`web/src/test/menu.test.ts`). Web, ktorý si ponuku postavil sám (Orthodox Register — WebNav), ju pri povýšení
+  odstráni. (DEV-525)
+- `[oprava]` Skúška Sprievodcu „dlhé státie na kroku“ meria až po označení tlačidla kroku — bez pretekov s
+  vykreslením obrazovky. (DEV-535)
+
 ## v0.24.1
 - `[zmena]` **Katalóg krokov Sprievodcu má v kostre vlastný súbor** `frontend/src/guide.ts` (`export const guide:
   GuideCatalog`, so vzorom kroku); `app.ts` ho dáva rámu. Tam ho hľadá aj kontrola kokpitu pred Overením. (DEV-536)

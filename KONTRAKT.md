@@ -71,6 +71,19 @@ kontách (DEV-310). Registrácia je **žiadosť**: konto vznikne v stave `pendin
 v administrácii schváli. Relácia webu má vlastné cookie (`nex_web_session`), rovnaký čas nečinnosti a najdlhší čas ako
 administrácia a do administrácie neprihlási — ani naopak. Vlastné cesty webu aplikácie sa pýtajú `kit.web_account`.
 
+**Rám webu** (`WebApp`, DEV-525) je ten istý ako rám administrácie: ľavý panel s ponukou — „Úvod“ (prvá stránka webu)
+a položky z manifestu webu (`web/app.manifest.json` → `nav`, s počtom aj s položkou len pre niektorých ako
+v administrácii; položka len pre správcu na web nepatrí) —, na telefóne za tlačidlom ponuky; hore miesto, meno konta
+a „Odhlásiť sa“; obrazovka webu s `KitPage` má cestu späť na predchádzajúcu. Ponuku si web nestavia sám: každá
+obrazovka webu bez parametra v ceste má položku v `nav` — stráži to skúška kostry `web/src/test/menu.test.ts`.
+
+## Okno spustené z NEX Managera (DEV-341)
+
+Rám pri štarte zapne pamäť okna (`rememberLaunchWindow` z nex-shared): okno, ktoré otvoril NEX Manager (meno
+`nexlaunch_…`), sa pri ďalšom spustení vráti tam, kde ho človek nechal — poloha a veľkosť; nechané na celú obrazovku
+sa roztiahne na celú dostupnú plochu (stav „maximalizované“ webová stránka nastaviť nevie). Karta prehliadača ani
+náhľad Vizuálu sa nehýbu. Aplikácia nič nedorába; vlastné volanie (NEX Inbox) nič nezdvojí (nex-shared v0.44.1).
+
 ## Sprievodca (DEV-535)
 
 Aplikácia má Sprievodcu, kým manifest nepovie `"guide": false` (kokpit ho tak vypne pri špeciálnej aplikácii)

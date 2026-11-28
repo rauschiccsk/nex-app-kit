@@ -4,22 +4,32 @@
 // administration. The Director on the proposal (own web accounts, sign-in by e-mail, a request the admin approves):
 // „Súhlasím“. The server side is the kit's too (KONTRAKT.md → Web).
 import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
+  AppShell,
+  Brand,
   Button,
   Card,
   createApiClient,
   FormField,
+  Header,
   I18nProvider,
   Input,
+  NavIcon,
+  NavItem,
   PasswordInput,
+  Sidebar,
+  useShell,
   type ApiClient,
 } from "nex-shared";
 
 import { errorText } from "../frame/people";
 import { mergeMessages, useKitT } from "../i18n";
-import type { AppManifest } from "../manifest";
+import type { AppManifest, NavEntry } from "../manifest";
+import { WalkStartsContext } from "../screens/walkStarts";
 import { createStandardApi, type StandardApi, type WebAccountRead } from "../standard-api";
+import { CountedEntry, useIsActive, VisibleEntry } from "../templates/nsv-standard/Sidebar";
+import { labelAmong } from "../templates/nsv-standard/Topbar";
 
 export interface WebAppProps {
   manifest: AppManifest;
@@ -45,6 +55,15 @@ export function useWebAccount(): WebFrame {
   return frame;
 }
 
+/** DEV-525 — the web's first entry: its first page (the ``home`` of WebApp). */
+export const WEB_HOME: NavEntry = { path: "/", label: "kit.web.home", icon: "🏠" };
+
+/** The web's places in its left panel: Úvod, then the web's own entries (its manifest's ``nav``) — no web account is an
+ *  administrator, so an entry for administrators only is not the web's. */
+export function webPlaces(manifest: AppManifest): NavEntry[] {
+  return [WEB_HOME, ...manifest.nav.filter((entry) => !entry.adminOnly)];
+}
+
 function defaultClient(): ApiClient {
   return createApiClient({ baseUrl: "", apiPrefix: "/api/v1", getToken: () => null });
 }
@@ -52,6 +71,9 @@ function defaultClient(): ApiClient {
 export function WebApp({ manifest, client, home, children }: WebAppProps) {
   const api = useMemo(() => createStandardApi(client ?? defaultClient()), [client]);
   const messages = useMemo(() => mergeMessages(manifest.messages), [manifest]);
+  // DEV-525 — where a walk of screens starts (KitPage's way back): the same list on every render, or the back link
+  // would note the visit again and again.
+  const walkStarts = useMemo(() => webPlaces(manifest).map((place) => place.path), [manifest]);
   // undefined — still asking the server who is signed in; null — nobody.
   const [account, setAccount] = useState<WebAccountRead | null | undefined>(undefined);
 
@@ -76,13 +98,21 @@ export function WebApp({ manifest, client, home, children }: WebAppProps) {
           </Routes>
         ) : (
           <WebFrameContext.Provider value={{ account, api }}>
-            <TopBar manifest={manifest} account={account} onSignedOut={() => setAccount(null)} />
-            <main className="mx-auto w-full max-w-5xl px-4 py-6">
-              <Routes>
-                <Route path="/" element={home} />
-                {children}
-              </Routes>
-            </main>
+            {/* DEV-525 — the same frame as the administration: the left panel with the web's entries (on a phone behind
+                the menu button), the place and the person on top; a screen of the web has KitPage's way back too. */}
+            <WalkStartsContext.Provider value={walkStarts}>
+              <AppShell
+                sidebar={<WebSidebar manifest={manifest} />}
+                header={<TopBar manifest={manifest} account={account} onSignedOut={() => setAccount(null)} />}
+              >
+                <div className="mx-auto w-full max-w-5xl px-4 py-6">
+                  <Routes>
+                    <Route path="/" element={home} />
+                    {children}
+                  </Routes>
+                </div>
+              </AppShell>
+            </WalkStartsContext.Provider>
           </WebFrameContext.Provider>
         )}
       </div>
@@ -90,26 +120,76 @@ export function WebApp({ manifest, client, home, children }: WebAppProps) {
   );
 }
 
+/** DEV-525 — the web's left panel: the app's name, Úvod and the web's own entries, as the administration draws its own
+ *  (a count beside an entry, an entry only some see). Folded to icons by the person's click; on a phone a drawer. */
+function WebSidebar({ manifest }: { manifest: AppManifest }) {
+  const t = useKitT();
+  const navigate = useNavigate();
+  const isActive = useIsActive();
+  const { narrow } = useShell();
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <Sidebar
+      collapsed={collapsed && !narrow}
+      onToggleCollapse={() => setCollapsed((was) => !was)}
+      logo={<Brand initials={manifest.initials} name={manifest.name} />}
+      dense
+    >
+      {webPlaces(manifest).map((entry) => {
+        const shown = entry.useCount ? (
+          <CountedEntry key={entry.path} entry={entry} active={isActive(entry.path)} onClick={() => navigate(entry.path)} />
+        ) : (
+          <NavItem
+            key={entry.path}
+            icon={<NavIcon glyph={entry.icon} />}
+            label={t(entry.label)}
+            active={isActive(entry.path)}
+            onClick={() => navigate(entry.path)}
+          />
+        );
+        const { useVisible } = entry;
+        return useVisible ? (
+          <VisibleEntry key={entry.path} entry={{ ...entry, useVisible }}>
+            {shown}
+          </VisibleEntry>
+        ) : (
+          shown
+        );
+      })}
+    </Sidebar>
+  );
+}
+
 function TopBar({ manifest, account, onSignedOut }: { manifest: AppManifest; account: WebAccountRead; onSignedOut: () => void }) {
   const t = useKitT();
   const { api } = useWebAccount();
+  const { pathname } = useLocation();
   const name = [account.first_name, account.last_name].filter(Boolean).join(" ") || account.email;
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-[var(--color-border-default)] px-4 py-3">
-      <span className="font-semibold">{manifest.name}</span>
-      <span className="flex items-center gap-3 text-sm">
-        <span className="text-[var(--color-text-secondary)]">{name}</span>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => {
-            void api.webLogout().finally(onSignedOut);
-          }}
-        >
-          {t("kit.web.signOut")}
-        </Button>
-      </span>
-    </header>
+    <Header
+      left={
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-xs text-[var(--color-text-muted)]">
+          <span>/</span>
+          <span className="truncate text-[var(--color-text-secondary)]">
+            {t(labelAmong(pathname, webPlaces(manifest), manifest.name))}
+          </span>
+        </div>
+      }
+      right={
+        <span className="flex items-center gap-3 text-sm">
+          <span className="text-[var(--color-text-secondary)]">{name}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              void api.webLogout().finally(onSignedOut);
+            }}
+          >
+            {t("kit.web.signOut")}
+          </Button>
+        </span>
+      }
+    />
   );
 }
 

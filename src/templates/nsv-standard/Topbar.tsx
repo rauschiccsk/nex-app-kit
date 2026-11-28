@@ -19,12 +19,17 @@ export function placeLabel(pathname: string, manifest: AppManifest): string {
     ...manifest.modules.flatMap((id) => (MODULES[id] ? [MODULES[id]] : [])),
     ...manifest.nav,
   ];
+  return labelAmong(pathname, places, manifest.name);
+}
+
+/** DEV-525 — the same rule over any places: the web's frame has its own (Úvod and the web's entries). */
+export function labelAmong(pathname: string, places: readonly { path: string; label: string }[], fallback: string): string {
   const exact = places.find((p) => p.path === pathname);
   if (exact) return exact.label;
   const under = places
     .filter((p) => p.path !== "/" && pathname.startsWith(`${p.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0];
-  return under?.label ?? manifest.name;
+  return under?.label ?? fallback;
 }
 
 export function NsvTopbar() {
