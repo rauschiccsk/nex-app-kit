@@ -240,6 +240,9 @@ describe("guiding step by step (DEV-535)", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { calls } = app();
     await lead();
+    // The step's button is found and marked before the clock jumps — a jump of minutes at once, before the screen drew
+    // it, reported „no_target“ too (the whole suite, 28.11.2026); in a real window time passes while the screen draws.
+    await waitFor(() => expect(document.querySelector('[data-guide-active="true"]')).not.toBeNull());
 
     await act(async () => {
       vi.advanceTimersByTime(STUCK_AFTER_MS + 5000);
