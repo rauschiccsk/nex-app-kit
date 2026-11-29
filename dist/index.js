@@ -1068,7 +1068,7 @@ function GuideChat() {
       guide.lines.map((line, i) => /* @__PURE__ */ jsx4(
         "li",
         {
-          className: `rounded-lg px-3 py-2 text-sm ${line.by === "person" ? "self-end bg-[var(--color-accent-subtle,#e0e7ff)] text-[var(--color-text-primary)]" : "self-start bg-[var(--color-surface-muted,#f3f4f6)] text-[var(--color-text-primary)]"}`,
+          className: `rounded-lg px-3 py-2 text-sm ${line.by === "person" ? "self-end border border-[var(--color-state-info-fg)]/20 bg-[var(--color-state-info-bg)] text-[var(--color-text-primary)]" : "self-start border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"}`,
           children: line.text
         },
         i
@@ -1171,7 +1171,7 @@ var TARGET_WAIT_MS = 6e3;
 var REASONS = ["unclear", "did_otherwise", "not_needed"];
 function mark(element) {
   const before = element.style.boxShadow;
-  element.style.boxShadow = "0 0 0 3px var(--color-accent-primary, #6366f1), 0 0 0 7px rgba(99, 102, 241, 0.25)";
+  element.style.boxShadow = "0 0 0 3px var(--color-accent-primary), 0 0 0 7px color-mix(in srgb, var(--color-accent-primary) 25%, transparent)";
   element.setAttribute("data-guide-active", "true");
   element.scrollIntoView?.({ block: "center", behavior: "smooth" });
   return () => {
@@ -1326,7 +1326,7 @@ function GuideButton() {
       type: "button",
       "aria-expanded": open,
       onClick: () => setOpen(!open),
-      className: "rounded-lg px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted,#f3f4f6)]",
+      className: "rounded-lg px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]",
       children: [
         "\u{1F9ED} ",
         t("kit.guiding.name")
@@ -1434,7 +1434,7 @@ function KitTable({ className = "", ...props }) {
   return /* @__PURE__ */ jsx9(DataTable, { ...props, className: `${TIGHT_ROWS} ${className}`.trim() });
 }
 function KitFields({ rows }) {
-  return /* @__PURE__ */ jsx9("dl", { className: "grid grid-cols-1 gap-x-8 text-sm leading-tight sm:grid-cols-2 xl:grid-cols-3", children: rows.map((row, i) => /* @__PURE__ */ jsxs7("div", { className: "flex justify-between gap-4 border-b border-[var(--color-border,#e5e7eb)] py-0.5", children: [
+  return /* @__PURE__ */ jsx9("dl", { className: "grid grid-cols-1 gap-x-8 text-sm leading-tight sm:grid-cols-2 xl:grid-cols-3", children: rows.map((row, i) => /* @__PURE__ */ jsxs7("div", { className: "flex justify-between gap-4 border-b border-[var(--color-border-default)] py-0.5", children: [
     /* @__PURE__ */ jsx9("dt", { className: "text-[var(--color-text-secondary)]", children: row.label }),
     /* @__PURE__ */ jsx9("dd", { className: "text-right", children: row.value })
   ] }, i)) });
@@ -2482,7 +2482,7 @@ function KitBackLink({ label }) {
     {
       type: "button",
       onClick: () => navigate(previous.path),
-      className: "mb-2 flex items-center gap-1 text-sm text-[var(--color-accent,#2563eb)] hover:underline",
+      className: "mb-2 flex items-center gap-1 text-sm text-[var(--color-text-link)] hover:underline",
       "aria-label": t("kit.back.to", { screen: previous.label }),
       children: [
         /* @__PURE__ */ jsx21("span", { "aria-hidden": "true", children: "\u2190" }),

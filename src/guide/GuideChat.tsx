@@ -60,8 +60,8 @@ export function GuideChat() {
             key={i}
             className={`rounded-lg px-3 py-2 text-sm ${
               line.by === "person"
-                ? "self-end bg-[var(--color-accent-subtle,#e0e7ff)] text-[var(--color-text-primary)]"
-                : "self-start bg-[var(--color-surface-muted,#f3f4f6)] text-[var(--color-text-primary)]"
+                ? "self-end border border-[var(--color-state-info-fg)]/20 bg-[var(--color-state-info-bg)] text-[var(--color-text-primary)]"
+                : "self-start border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
             }`}
           >
             {line.text}

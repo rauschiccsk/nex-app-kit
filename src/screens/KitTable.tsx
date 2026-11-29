@@ -21,7 +21,7 @@ export function KitFields({ rows }: KitFieldsProps) {
   return (
     <dl className="grid grid-cols-1 gap-x-8 text-sm leading-tight sm:grid-cols-2 xl:grid-cols-3">
       {rows.map((row, i) => (
-        <div key={i} className="flex justify-between gap-4 border-b border-[var(--color-border,#e5e7eb)] py-0.5">
+        <div key={i} className="flex justify-between gap-4 border-b border-[var(--color-border-default)] py-0.5">
           <dt className="text-[var(--color-text-secondary)]">{row.label}</dt>
           <dd className="text-right">{row.value}</dd>
         </div>

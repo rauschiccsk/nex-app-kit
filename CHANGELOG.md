@@ -7,6 +7,14 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.25.1
+- `[oprava]` **Rozhovor Sprievodcu je čitateľný aj v tmavom režime.** Bubliny „Ako urobiť“ brali farby
+  `--color-accent-subtle` a `--color-surface-muted`, ktoré téma nex-shared nemá, a ich svetlé náhradné farby ostali aj
+  v tmavom režime pod svetlým textom (biele na bielom, Orthodox Hermenia 2.0.0). Bublina človeka je teraz v
+  informačnej farbe témy, bublina Sprievodcu na zvýšenom povrchu s okrajom; aj zvýraznenie kroku, tabuľka a odkaz späť
+  berú len farby témy. Stráž `test/theme-colours.test.ts`: každá farba kitu aj kostry existuje v téme nex-shared a
+  nemá náhradnú farbu; pozadia rozhovoru majú tmavú podobu. (DEV-555)
+
 ## v0.25.0
 - `[nové]` **Okno spustené z NEX Managera si pamätá, kde ho človek nechal.** Rám pri štarte zapne pamäť okna
   (nex-shared `rememberLaunchWindow`) každej aplikácii — poloha a veľkosť; okno nechané na celú obrazovku sa

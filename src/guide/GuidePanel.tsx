@@ -21,7 +21,7 @@ export function GuideButton() {
       type="button"
       aria-expanded={open}
       onClick={() => setOpen(!open)}
-      className="rounded-lg px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted,#f3f4f6)]"
+      className="rounded-lg px-2 py-1 text-sm text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]"
     >
       🧭 {t("kit.guiding.name")}
     </button>

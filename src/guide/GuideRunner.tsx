@@ -23,7 +23,8 @@ const REASONS: GuideStopReason[] = ["unclear", "did_otherwise", "not_needed"];
 
 function mark(element: HTMLElement): () => void {
   const before = element.style.boxShadow;
-  element.style.boxShadow = "0 0 0 3px var(--color-accent-primary, #6366f1), 0 0 0 7px rgba(99, 102, 241, 0.25)";
+  element.style.boxShadow =
+    "0 0 0 3px var(--color-accent-primary), 0 0 0 7px color-mix(in srgb, var(--color-accent-primary) 25%, transparent)";
   element.setAttribute("data-guide-active", "true");
   element.scrollIntoView?.({ block: "center", behavior: "smooth" });
   return () => {

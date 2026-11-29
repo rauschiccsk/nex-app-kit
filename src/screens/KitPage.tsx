@@ -41,7 +41,7 @@ export function KitBackLink({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => navigate(previous.path)}
-      className="mb-2 flex items-center gap-1 text-sm text-[var(--color-accent,#2563eb)] hover:underline"
+      className="mb-2 flex items-center gap-1 text-sm text-[var(--color-text-link)] hover:underline"
       aria-label={t("kit.back.to", { screen: previous.label })}
     >
       <span aria-hidden="true">←</span>
