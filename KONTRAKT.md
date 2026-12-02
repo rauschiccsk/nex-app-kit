@@ -115,6 +115,12 @@ ktorú sa nepodarilo poskladať, človek dlho stojaci na kroku, tlačidlo, ktor�
 nespoznala ako hotový, preskočený krok, prerušené vedenie (a prečo), dosiahnutý cieľ, hodnotenie, nápad na zlepšenie
 a poznámka Sprievodcu, čo by pomohlo. Sprievodca volá Clauda cez predplatné inštalácie (`claude.ask`).
 
+## Skúšky servera (DEV-613)
+Server kitu nesie doplnok pytest (`nex_app_kit.pytest_plugin`, vstupný bod `pytest11`), ktorý sa načíta v každej
+aplikácii s nainštalovaným kitom. Pri súbežnom behu (`pytest-xdist`) dá každej časti vlastnú databázu skúšok: premenná
+končiaca na `TEST_DATABASE_URL` menuje `<databáza>_gw<n>` skôr, než ju prečíta `conftest.py`. Zelený beh, ktorý
+nespustil každú zozbieranú skúšku, zmení na červený. Adresu databázy nevypíše nikdy — nesie heslo.
+
 ## Prihlásenie a relácia
 
 - Relácia je v databáze, jedna na prehliadač. Prehliadač má len cookie `nex_session`, ku ktorej sa JavaScript

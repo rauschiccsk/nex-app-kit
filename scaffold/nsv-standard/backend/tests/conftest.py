@@ -1,5 +1,9 @@
 """The server's tests run against a real Postgres (compose service `test`, TEST_DATABASE_URL): the test database is
-created when missing, emptied and migrated (the template's tables, then the app's) once per run."""
+created when missing, emptied and migrated (the template's tables, then the app's) once per run.
+
+They run in parallel parts (`-n` in pyproject.toml); the kit's pytest plugin gives each part its own database —
+TEST_DATABASE_URL names <database>_gw<n> in a part before this file reads it — so `_ensure_database` creates one per
+part and no part empties another's tables."""
 
 from __future__ import annotations
 

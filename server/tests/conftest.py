@@ -20,6 +20,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from nex_app_kit import AppKit, Identity, ManagerLink, SettingDefinition, User, manifest_from_data
 from nex_app_kit.passwords import hash_password
 
+#: DEV-613 — the tests of the kit's pytest plugin run pytest sessions of their own.
+pytest_plugins = ["pytester"]
+
 TEST_ROUNDS = 4
 KIT_TABLES = (
     "kit_user_layouts",

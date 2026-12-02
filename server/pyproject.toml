@@ -1,6 +1,6 @@
 [project]
 name = "nex-app-kit"
-version = "0.25.1"
+version = "0.26.0"
 description = "Server of the ICC app template: login, own account, users, sessions, system and agent settings, release notes, getting started and per-user layout (nex-app-kit)."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -18,9 +18,15 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    "pytest-xdist>=3.6",
     "psycopg[binary]>=3.2",
     "ruff>=0.6",
 ]
+
+# DEV-613 — every app with the kit installed runs its tests under the kit's safeguards: each parallel part on its own
+# test database, and a green run that ran every test it collected.
+[project.entry-points.pytest11]
+nex_app_kit = "nex_app_kit.pytest_plugin"
 
 [build-system]
 requires = ["setuptools>=69"]

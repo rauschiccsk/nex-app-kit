@@ -7,6 +7,23 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.26.0
+- `[nové]` **Skúšky servera bežia súbežne v 8 častiach a zelený beh dokazuje, že prebehla každá skúška.** NEX Inbox
+  2.0.0 čakal pred každým commitom 22 minút na 3 340 skúšok, ktoré bežali jedna po druhej na jednom jadre z 80.
+  Server kitu má doplnok pytest, ktorý sa sám načíta v každej aplikácii na šablóne:
+  - pri súbežnom behu dostane každá časť vlastnú databázu skúšok — každá premenná `…TEST_DATABASE_URL` menuje
+    `<databáza>_gw<n>` ešte pred `conftest.py` aplikácie, takže si časti navzájom nevymažú tabuľky;
+  - beh, ktorý skončí zeleno, musí spustiť každú zozbieranú skúšku; keď niektorá neprebehla (spadnutá časť, doplnok,
+    ktorý ju potichu vyradil), beh je červený a povie, ktoré chýbajú.
+
+  Kostra `nsv-standard` púšťa skúšky v 8 častiach (`pytest-xdist`, `addopts = "-n 8"` v `backend/pyproject.toml`) —
+  počet zmeraný pre NEX Studio Visual na ANDROSe, nie „auto“; `-n 0` púšťa jednu po druhej. Ten istý príkaz `pytest`
+  spúšťa Staviteľ aj `Dockerfile.test`. Skúšky ostávajú tie isté, v tej istej chvíli a na Postgrese. (DEV-613)
+
+  **Pri povýšení:** poistky prídu s kitom samy. Súbežný beh aplikácia zapne v `backend/pyproject.toml` ako kostra —
+  `pytest-xdist` do závislostí `dev` a `addopts = "-n 8"`; jej `conftest.py` musí vedieť založiť chýbajúcu databázu
+  skúšok (kostra: `_ensure_database`).
+
 ## v0.25.1
 - `[oprava]` **Rozhovor Sprievodcu je čitateľný aj v tmavom režime.** Bubliny „Ako urobiť“ brali farby
   `--color-accent-subtle` a `--color-surface-muted`, ktoré téma nex-shared nemá, a ich svetlé náhradné farby ostali aj

@@ -15,6 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    "pytest-xdist>=3.6",
     "httpx>=0.27",
     "ruff>=0.6",
 ]
@@ -28,6 +29,10 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# DEV-613 — the tests run in 8 parallel parts, each on its own test database (the kit's pytest plugin names it
+# <database>_gw<n>), and a green run must have run every test. 8, not "auto": measured on ANDROS for NEX Studio Visual,
+# 16 parts exhausted the test database's locks, and the server also runs customers' apps. `-n 0` runs one by one.
+addopts = "-n 8"
 
 [tool.ruff]
 line-length = 120
