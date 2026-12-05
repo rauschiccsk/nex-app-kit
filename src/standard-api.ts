@@ -13,6 +13,8 @@ export const STANDARD_ROLES = [
 ] as const;
 
 export const ADMIN_ROLE = "admin";
+/** DEV-638: the app's first admin — the one account never deleted (the server's ``ADMIN_USERNAME``). */
+export const ADMIN_USERNAME = "admin";
 
 /** The shortest password the server accepts — one character: only an empty password is refused (the Director's rule,
  * DEV-296). The forms say the same before sending. */

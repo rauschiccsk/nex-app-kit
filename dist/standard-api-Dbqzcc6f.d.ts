@@ -166,6 +166,8 @@ declare const STANDARD_ROLES: readonly [{
     readonly label: "kit.role.user";
 }];
 declare const ADMIN_ROLE = "admin";
+/** DEV-638: the app's first admin — the one account never deleted (the server's ``ADMIN_USERNAME``). */
+declare const ADMIN_USERNAME = "admin";
 /** The shortest password the server accepts — one character: only an empty password is refused (the Director's rule,
  * DEV-296). The forms say the same before sending. */
 declare const PASSWORD_MIN_LENGTH = 1;
@@ -581,4 +583,4 @@ interface GuideFeedbackRead {
 /** The frame's calls, each to the path and method its row in {@link STANDARD_ENDPOINTS} names. */
 declare function createStandardApi(client: ApiClient): StandardApi;
 
-export { type AppManifest as A, type CurrentUser as C, type EndpointId as E, type GettingStartedRead as G, type HealthRead as H, type LayoutLimit as L, ManifestError as M, NAV_LABEL_MAX as N, PASSWORD_MIN_LENGTH as P, type StandardApi as S, type TemplateId as T, type UserLayout as U, type WebAccountRead as W, type UserLayoutChanges as a, ADMIN_ROLE as b, type AgentModelOption as c, type AgentRole as d, type AgentSettingRead as e, type AiConfig as f, type AppAuthMode as g, type AppManifestInput as h, type EndpointScope as i, type GuideCatalog as j, type GuideStep as k, type GuideSubjectKind as l, type NavEntry as m, type NewUser as n, type ProfileChanges as o, STANDARD_ENDPOINTS as p, STANDARD_ROLES as q, TEMPLATE_IDS as r, TEMPLATE_PATHS as s, type UserChanges as t, type WebAccountAction as u, type WebAccountStatus as v, type WebRegistration as w, createStandardApi as x, defineApp as y, guideTarget as z };
+export { type AppManifest as A, guideTarget as B, type CurrentUser as C, type EndpointId as E, type GettingStartedRead as G, type HealthRead as H, type LayoutLimit as L, ManifestError as M, NAV_LABEL_MAX as N, PASSWORD_MIN_LENGTH as P, type StandardApi as S, type TemplateId as T, type UserLayout as U, type WebAccountRead as W, type UserLayoutChanges as a, ADMIN_ROLE as b, ADMIN_USERNAME as c, type AgentModelOption as d, type AgentRole as e, type AgentSettingRead as f, type AiConfig as g, type AppAuthMode as h, type AppManifestInput as i, type EndpointScope as j, type GuideCatalog as k, type GuideStep as l, type GuideSubjectKind as m, type NavEntry as n, type NewUser as o, type ProfileChanges as p, STANDARD_ENDPOINTS as q, STANDARD_ROLES as r, TEMPLATE_IDS as s, TEMPLATE_PATHS as t, type UserChanges as u, type WebAccountAction as v, type WebAccountStatus as w, type WebRegistration as x, createStandardApi as y, defineApp as z };

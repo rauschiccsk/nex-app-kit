@@ -5,7 +5,14 @@ export { MODULES } from "./modules";
 export type { ModuleDefinition } from "./modules";
 export { TEMPLATE_IDS } from "./templates/ids";
 export type { TemplateId } from "./templates/ids";
-export { ADMIN_ROLE, PASSWORD_MIN_LENGTH, STANDARD_ENDPOINTS, STANDARD_ROLES, createStandardApi } from "./standard-api";
+export {
+  ADMIN_ROLE,
+  ADMIN_USERNAME,
+  PASSWORD_MIN_LENGTH,
+  STANDARD_ENDPOINTS,
+  STANDARD_ROLES,
+  createStandardApi,
+} from "./standard-api";
 export type {
   AgentModelOption,
   AgentSettingRead,

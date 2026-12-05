@@ -31,7 +31,7 @@ nej — cesta, ktorá chýba alebo pribudla len na jednej strane, je červená.
 | `GET /users` | heslo | Zoznam používateľov (len admin). |
 | `POST /users` | heslo | Nový používateľ: `username`, `email`, `password`, `role`, `first_name`, `last_name`, `is_active`, voliteľne `language` (od v0.16.0). |
 | `PATCH /users/{id}` | heslo | Úprava používateľa: `email`, `role`, `first_name`, `last_name`, `is_active`, voliteľne `language` (od v0.16.0; bez neho sa jazyk nemení). |
-| `DELETE /users/{id}` | heslo | Zmazanie používateľa. Správcu nie, ani seba (`KIT-ADMIN`, od v0.17.0) — najprv mu treba dať inú rolu. |
+| `DELETE /users/{id}` | heslo | Zmazanie používateľa — aj iného správcu. Nemaže sa len účet `admin` (`KIT-ADMIN`) a vlastný účet (`KIT-SELF`), od v0.28.0 (DEV-638; dovtedy žiadny správca). Na koho ukazujú záznamy aplikácie, ten sa nevymaže (`KIT-USER-IN-USE`). |
 | `POST /users/{id}/password` | heslo | Nové heslo človeku (admin): `new_password`. Inému je to inicializačné heslo (pri prihlásení si ho zmení); od v0.17.0 aj sebe — vtedy je to riadne heslo, ostatné prehliadače sa prihlásia znovu, tento ostane. |
 | `GET /sessions` | vždy | Relácie — kto je prihlásený, odkedy, naposledy aktívny, prehliadač; `current` = táto. |
 | `DELETE /sessions/{id}` | vždy | Zrušenie relácie — prestane platiť hneď. |

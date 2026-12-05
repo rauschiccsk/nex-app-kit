@@ -26,7 +26,7 @@ from . import claude, docs
 from .errors import KitError, conflict, invalid, not_found, request_language
 from .i18n import tr
 from .installation import Installation
-from .kit import ADMIN_ROLE
+from .kit import ADMIN_ROLE, ADMIN_USERNAME
 from .layout import SIDEBAR_WIDTH
 from .manager import LaunchRefused, ManagerUnavailable, admission_problem, ticket_expiry
 from .models import AgentSetting, Session, UsedLaunchToken, User, UserLayout
@@ -405,10 +405,13 @@ def build_router(kit: AppKit) -> APIRouter:
         @router.delete("/users/{user_id}", status_code=204)
         def delete_user(user_id: str, admin: User = Depends(kit.require_admin), db: Db = db_dep) -> Response:
             user = find_user(db, user_id)
-            # DEV-439 — the app's admin is never deleted, oneself included; only their details change. A person who is
-            # to go is first given another role.
-            if user.role == ADMIN_ROLE:
+            # DEV-638 — the Director, 05.12.2026: „jediný účet, ktorý sa nebude dať mazať je "admin" ostatné áno“. The
+            # account admin stays (its details change); another admin goes like anyone (it replaced DEV-439's „no
+            # admin is deleted“) — but nobody deletes themselves, so the app never loses the admin doing it.
+            if user.username == ADMIN_USERNAME:
                 raise conflict("kit.server.adminDelete", "KIT-ADMIN")
+            if user.id == admin.id:
+                raise conflict("kit.server.selfDelete", "KIT-SELF")
             kit.sessions.end_all(db, user.id, event=AccountEvent.DELETED)
             db.delete(user)
             try:

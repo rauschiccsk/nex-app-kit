@@ -31,6 +31,7 @@ import { errorText, personName, roleLabel } from "../../../frame/people";
 import type { AppManifest } from "../../../manifest";
 import {
   ADMIN_ROLE,
+  ADMIN_USERNAME,
   PASSWORD_MIN_LENGTH,
   STANDARD_ROLES,
   type AgentModelOption,
@@ -248,10 +249,10 @@ function UsersTab() {
       rowActions={manifest.userActions}
       roleOptions={roleOptions}
       canManage={isAdmin}
-      // DEV-439: one's own row offers no delete or deactivation and its password has the eye; the app's admin is never
-      // offered for deletion — only their details change (the server refuses it too).
+      // DEV-439: one's own row offers no delete or deactivation and its password has the eye. DEV-638: only the account
+      // admin is never offered for deletion — another admin is, like anyone (the server refuses the same).
       currentUserId={user?.id}
-      mayDelete={(u) => u.role !== ADMIN_ROLE}
+      mayDelete={(u) => u.username !== ADMIN_USERNAME}
       fieldSchema={USER_FIELDS}
       languages={manifest.languages}
       defaultLanguage={defaultLanguage}

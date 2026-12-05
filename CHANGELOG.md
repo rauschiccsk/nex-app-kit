@@ -7,6 +7,14 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.28.0
+- `[zmena]` **Vymazať sa nedá len účet `admin` — každého iného človeka správca vymaže, aj iného správcu** (DEV-638).
+  Director 05.12.2026: „jediný účet, ktorý sa nebude dať mazať je "admin" ostatné áno“. Dovtedy šablóna nevymazala
+  nikoho s rolou Správca (DEV-439) a pri preklepe v mene správcu nebolo cesty späť. Kôš v Používateľoch sa neukáže pri
+  účte `admin` ani pri vlastnom účte; server ich odmietne (`KIT-ADMIN` „Účet admin sa nemaže — môžeš zmeniť jeho
+  údaje.“, `KIT-SELF` „Vlastný účet nevymažeš — urobí to iný správca.“). Na koho ukazujú záznamy aplikácie, ten sa ako
+  doteraz nevymaže (`KIT-USER-IN-USE`). Nová konštanta `ADMIN_USERNAME`.
+
 ## v0.27.0
 - `[nové]` **Práca na pozadí je v každej aplikácii vidieť rovnako jasne.** Nový prvok `BackgroundWork` ukáže prácu,
   ktorá beží na pozadí: pohyblivý znak, kým beží alebo čaká, koľko je hotové z koľkých (pruh), ako dlho beží a koľko

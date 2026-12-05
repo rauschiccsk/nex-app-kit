@@ -1,10 +1,11 @@
 import {
   ADMIN_ROLE,
+  ADMIN_USERNAME,
   PASSWORD_MIN_LENGTH,
   STANDARD_ENDPOINTS,
   STANDARD_ROLES,
   createStandardApi
-} from "./chunk-ED5ZK2DU.js";
+} from "./chunk-L5NH6TY4.js";
 
 // src/manifest.ts
 import { createTranslator, LANGUAGES } from "nex-shared";
@@ -1785,7 +1786,7 @@ function UsersTab() {
       roleOptions,
       canManage: isAdmin,
       currentUserId: user?.id,
-      mayDelete: (u) => u.role !== ADMIN_ROLE,
+      mayDelete: (u) => u.username !== ADMIN_USERNAME,
       fieldSchema: USER_FIELDS,
       languages: manifest.languages,
       defaultLanguage,
@@ -2671,6 +2672,7 @@ function useRefreshWhileWorking(works, reload, everyMs = REFRESH_WHILE_WORKING_M
 }
 export {
   ADMIN_ROLE,
+  ADMIN_USERNAME,
   BACKGROUND_WORK_FIELDS,
   BACKGROUND_WORK_STATES,
   BackgroundWork,

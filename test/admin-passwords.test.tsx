@@ -24,7 +24,9 @@ function row(email: string) {
 }
 
 describe("Používatelia — the admin and passwords (DEV-439)", () => {
-  it("one's own row offers no delete and no deactivation; another admin is not offered for deletion", async () => {
+  // DEV-638 (05.12.2026) replaced „another admin is not offered for deletion“: only the account admin is not — see
+  // only-the-admin-account-is-never-deleted.test.tsx.
+  it("one's own row offers no delete and no deactivation; another admin is offered like anyone", async () => {
     await openUsers();
 
     const offers = (email: string) => ({
@@ -33,7 +35,7 @@ describe("Používatelia — the admin and passwords (DEV-439)", () => {
       edit: within(row(email)).queryByTitle("Upraviť") !== null,
     });
     expect(offers("jan@firma.sk")).toEqual({ delete: false, toggle: false, edit: true });
-    expect(offers("peter@firma.sk")).toEqual({ delete: false, toggle: true, edit: true });
+    expect(offers("peter@firma.sk")).toEqual({ delete: true, toggle: true, edit: true });
     expect(offers("eva@firma.sk")).toEqual({ delete: true, toggle: true, edit: true });
   });
 

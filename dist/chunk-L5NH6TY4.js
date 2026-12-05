@@ -5,6 +5,7 @@ var STANDARD_ROLES = [
   { value: "user", label: "kit.role.user" }
 ];
 var ADMIN_ROLE = "admin";
+var ADMIN_USERNAME = "admin";
 var PASSWORD_MIN_LENGTH = 1;
 var STANDARD_ENDPOINTS = [
   { id: "login", method: "POST", path: "/auth/login", scope: "password" },
@@ -125,6 +126,7 @@ function createStandardApi(client) {
 export {
   STANDARD_ROLES,
   ADMIN_ROLE,
+  ADMIN_USERNAME,
   PASSWORD_MIN_LENGTH,
   STANDARD_ENDPOINTS,
   createStandardApi

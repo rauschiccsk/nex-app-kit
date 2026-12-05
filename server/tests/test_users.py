@@ -162,27 +162,36 @@ def test_a_user_is_deleted(make_app):
     assert [u["username"] for u in app.client.get("/api/v1/users").json()] == ["spravca"]
 
 
-# DEV-439 — the Director, 20.11.2026: the system never offers deleting the administrator, only changing their details.
-def test_an_admin_is_never_deleted_not_even_by_themselves(make_app):
-    app, admin = signed_in_admin(make_app)
-    jan = app.user("jan", role="admin")
+# DEV-638 — the Director, 05.12.2026: „jediný účet, ktorý sa nebude dať mazať je "admin" ostatné áno“ (it replaces
+# DEV-439's „the administrator is never deleted“).
+def test_the_account_admin_is_never_deleted(make_app):
+    app, _ = signed_in_admin(make_app)
+    account_admin = app.user("admin", role="admin")
 
-    for who in (admin, jan):
-        response = app.client.delete(f"/api/v1/users/{who.id}")
+    response = app.client.delete(f"/api/v1/users/{account_admin.id}")
 
-        assert response.status_code == 409
-        assert response.json() == {"detail": "Správcu nemožno vymazať — môžeš zmeniť jeho údaje.", "code": "KIT-ADMIN"}
-    assert sorted(u["username"] for u in app.client.get("/api/v1/users").json()) == ["jan", "spravca"]
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Účet admin sa nemaže — môžeš zmeniť jeho údaje.", "code": "KIT-ADMIN"}
+    assert sorted(u["username"] for u in app.client.get("/api/v1/users").json()) == ["admin", "spravca"]
 
 
-def test_an_admin_given_another_role_can_go(make_app):
+def test_another_admin_is_deleted_like_anyone(make_app):
     app, _ = signed_in_admin(make_app)
     jan = app.user("jan", role="admin")
-    same = {"email": "jan@firma.sk", "first_name": "", "last_name": "", "is_active": True}
-
-    assert app.client.patch(f"/api/v1/users/{jan.id}", json={**same, "role": "user"}).status_code == 200
 
     assert app.client.delete(f"/api/v1/users/{jan.id}").status_code == 204
+
+    assert [u["username"] for u in app.client.get("/api/v1/users").json()] == ["spravca"]
+
+
+def test_nobody_deletes_themselves(make_app):
+    app, admin = signed_in_admin(make_app)
+
+    response = app.client.delete(f"/api/v1/users/{admin.id}")
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Vlastný účet nevymažeš — urobí to iný správca.", "code": "KIT-SELF"}
+    assert [u["username"] for u in app.client.get("/api/v1/users").json()] == ["spravca"]
 
 
 def test_a_user_the_app_s_records_point_at_is_switched_off_instead(make_app, migrated):
