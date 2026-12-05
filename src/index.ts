@@ -36,6 +36,15 @@ export type { WebAppProps } from "./web/WebApp";
 export { KitBackLink, KitPage } from "./screens/KitPage";
 export type { KitPageProps } from "./screens/KitPage";
 export { KitFields, KitTable, TIGHT_ROWS } from "./screens/KitTable";
+// DEV-630 — a work in the background, shown the same clear way in every app (KONTRAKT.md, „Práca na pozadí“).
+export {
+  BACKGROUND_WORK_FIELDS,
+  BACKGROUND_WORK_STATES,
+  BackgroundWork,
+  REFRESH_WHILE_WORKING_MS,
+  useRefreshWhileWorking,
+} from "./screens/BackgroundWork";
+export type { BackgroundWorkProps, BackgroundWorkRead, BackgroundWorkState } from "./screens/BackgroundWork";
 export type { KitFieldsProps } from "./screens/KitTable";
 export type { TemplateAppProps } from "./TemplateApp";
 export { useFrame } from "./frame/FrameContext";

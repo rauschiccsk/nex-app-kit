@@ -71,6 +71,45 @@ interface KitFieldsProps {
 /** A label–value list of a document header or a summary, as tight as the table. */
 declare function KitFields({ rows }: KitFieldsProps): react.JSX.Element;
 
+/** The states of a background work, in the order the contract names them. */
+declare const BACKGROUND_WORK_STATES: readonly ["queued", "running", "paused", "failed", "done"];
+type BackgroundWorkState = (typeof BACKGROUND_WORK_STATES)[number];
+/** A background work as the app's server gives it (KONTRAKT.md, „Práca na pozadí“). */
+interface BackgroundWorkRead {
+    /** What kind of work — the app's code (`pair_collection`); the screen names it in its own words. */
+    kind: string;
+    state: BackgroundWorkState;
+    /** How much is done — `null` while the work cannot count. */
+    done: number | null;
+    /** Of how much — `null` while the work does not know yet. */
+    total: number | null;
+    /** When it started (ISO 8601) — the elapsed and the remaining time are counted from it. */
+    started_at: string | null;
+    /** Why it failed — the app's error code; the screen says the sentence. */
+    error_code: string | null;
+}
+/** The fields of the shape, in the contract's order — a field the type has and this list lacks does not compile. */
+declare const BACKGROUND_WORK_FIELDS: readonly ["kind", "state", "done", "total", "started_at", "error_code"];
+/** How often a screen asks again while a work runs, and how often the clock of a running work moves. */
+declare const REFRESH_WHILE_WORKING_MS = 3000;
+interface BackgroundWorkProps {
+    /** What runs, in the app's words: „Párovanie“, „Prevod súborov“. */
+    label: string;
+    work: BackgroundWorkRead;
+    /** What the work spent so far (AI), formatted by the app: „1,24 €“. */
+    spent?: string | null;
+    /** Why it failed — the app's sentence for `work.error_code`. */
+    reason?: ReactNode;
+    /** What the person does next — after it is done, or after it failed. */
+    next?: ReactNode;
+    /** The work's own buttons (pause, go on, try again). */
+    actions?: ReactNode;
+}
+declare function BackgroundWork({ label, work, spent, reason, next, actions }: BackgroundWorkProps): react.JSX.Element;
+/** While any of ``works`` runs or waits to start, ``reload`` is called every few seconds — the screen shows the
+ * work's progress without the person reloading it; once all ended, it stops. */
+declare function useRefreshWhileWorking(works: readonly (BackgroundWorkRead | null | undefined)[], reload: () => void, everyMs?: number): void;
+
 interface LayoutState {
     /** `null` until read from the server; the screen keeps its defaults meanwhile. */
     layout: UserLayout | null;
@@ -247,6 +286,21 @@ declare const kitSk: {
     "kit.guiding.kind.finished": string;
     "kit.guiding.kind.idea": string;
     "kit.guiding.kind.note": string;
+    "kit.work.state.queued": string;
+    "kit.work.state.running": string;
+    "kit.work.state.paused": string;
+    "kit.work.state.failed": string;
+    "kit.work.state.done": string;
+    "kit.work.doneOf": string;
+    "kit.work.doneCount": string;
+    "kit.work.elapsed": string;
+    "kit.work.elapsedShort": string;
+    "kit.work.remaining": string;
+    "kit.work.remainingShort": string;
+    "kit.work.minutes": string;
+    "kit.work.hours": string;
+    "kit.work.hoursMinutes": string;
+    "kit.work.spent": string;
 };
 type KitMessageKey = keyof typeof kitSk;
 
@@ -259,4 +313,4 @@ declare function useKitT(): Translate;
 /** The person's language: their own choice, else the installation's, else the app's first — one it speaks. */
 declare function chooseLanguage(offered: readonly Language[], personal: string | null | undefined, installation: string | null | undefined): Language;
 
-export { AppManifest, CurrentUser, type Frame, KIT_MESSAGES, KitBackLink, KitFields, type KitFieldsProps, type KitMessageKey, KitPage, type KitPageProps, KitTable, MODULES, type ModuleDefinition, StandardApi, TEMPLATES, TIGHT_ROWS, TemplateApp, type TemplateAppProps, TemplateId, type TemplateProps, UserLayout, UserLayoutChanges, WebAccountRead, WebApp, type WebAppProps, chooseLanguage, mergeMessages, personName, roleLabel, useFrame, useKitT, useWebAccount };
+export { AppManifest, BACKGROUND_WORK_FIELDS, BACKGROUND_WORK_STATES, BackgroundWork, type BackgroundWorkProps, type BackgroundWorkRead, type BackgroundWorkState, CurrentUser, type Frame, KIT_MESSAGES, KitBackLink, KitFields, type KitFieldsProps, type KitMessageKey, KitPage, type KitPageProps, KitTable, MODULES, type ModuleDefinition, REFRESH_WHILE_WORKING_MS, StandardApi, TEMPLATES, TIGHT_ROWS, TemplateApp, type TemplateAppProps, TemplateId, type TemplateProps, UserLayout, UserLayoutChanges, WebAccountRead, WebApp, type WebAppProps, chooseLanguage, mergeMessages, personName, roleLabel, useFrame, useKitT, useRefreshWhileWorking, useWebAccount };

@@ -7,6 +7,21 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.27.0
+- `[nové]` **Práca na pozadí je v každej aplikácii vidieť rovnako jasne.** Nový prvok `BackgroundWork` ukáže prácu,
+  ktorá beží na pozadí: pohyblivý znak, kým beží alebo čaká, koľko je hotové z koľkých (pruh), ako dlho beží a koľko
+  asi zostáva (z doterajšieho tempa), čo minula (`spent`, pri AI) a ako skončila — prerušená, zlyhaná s dôvodom
+  a ďalším krokom aplikácie, hotová s ďalším krokom. Hodiny sa hýbu samy; texty v slovenčine, maďarčine aj angličtine.
+  `useRefreshWhileWorking([práca], obnov)` sa pýta servera každé 3 sekundy, kým práca beží alebo čaká, a potom
+  prestane. Server dá prácu v jednom tvare `nex_app_kit.BackgroundWork` (`kind`, `state`, `done`, `total`,
+  `started_at`, `error_code`) — KONTRAKT.md, „Práca na pozadí“; tabuľku strážia skúšky frontendu aj servera.
+  05.12.2026 Orthodox Hermenia: párovanie etalónu bežalo 19 minút so 181 volaniami Clauda a obrazovka ukazovala len
+  „Párovanie“ a „100 / 100“. (DEV-630)
+
+  **Pri povýšení:** prvok a tvar prídu s kitom; aplikácia ich zapojí sama — úloha na pozadí zapisuje `done`
+  a `total`, server vráti `BackgroundWork` pri veci, na ktorej práca beží, obrazovka aj Prehľad ju ukážu prvkom
+  `BackgroundWork` a tlačidlo, ktoré prácu spúšťa, sa počas behu neponúka.
+
 ## v0.26.0
 - `[nové]` **Skúšky servera bežia súbežne v 8 častiach a zelený beh dokazuje, že prebehla každá skúška.** NEX Inbox
   2.0.0 čakal pred každým commitom 22 minút na 3 340 skúšok, ktoré bežali jedna po druhej na jednom jadre z 80.

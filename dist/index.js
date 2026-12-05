@@ -401,7 +401,23 @@ var kitEn = {
   "kit.guiding.kind.stopped": "Guidance stopped",
   "kit.guiding.kind.finished": "Goal reached",
   "kit.guiding.kind.idea": "Idea",
-  "kit.guiding.kind.note": "Note of Sprievodca"
+  "kit.guiding.kind.note": "Note of Sprievodca",
+  // DEV-630 — a work in the background (BackgroundWork).
+  "kit.work.state.queued": "Waiting to start",
+  "kit.work.state.running": "Running",
+  "kit.work.state.paused": "Paused",
+  "kit.work.state.failed": "Failed",
+  "kit.work.state.done": "Done",
+  "kit.work.doneOf": "Done {done} of {total}",
+  "kit.work.doneCount": "Done {done}",
+  "kit.work.elapsed": "running for {time}",
+  "kit.work.elapsedShort": "running for less than a minute",
+  "kit.work.remaining": "about {time} left",
+  "kit.work.remainingShort": "less than a minute left",
+  "kit.work.minutes": "{minutes} min",
+  "kit.work.hours": "{hours} h",
+  "kit.work.hoursMinutes": "{hours} h {minutes} min",
+  "kit.work.spent": "AI usage:"
 };
 
 // src/locales/hu.ts
@@ -537,7 +553,23 @@ var kitHu = {
   "kit.guiding.kind.stopped": "Vezet\xE9s megszak\xEDtva",
   "kit.guiding.kind.finished": "C\xE9l el\xE9rve",
   "kit.guiding.kind.idea": "\xD6tlet",
-  "kit.guiding.kind.note": "A Kalauz megjegyz\xE9se"
+  "kit.guiding.kind.note": "A Kalauz megjegyz\xE9se",
+  // DEV-630 — a work in the background (BackgroundWork).
+  "kit.work.state.queued": "Ind\xEDt\xE1sra v\xE1r",
+  "kit.work.state.running": "Fut",
+  "kit.work.state.paused": "Sz\xFCneteltetve",
+  "kit.work.state.failed": "Sikertelen",
+  "kit.work.state.done": "K\xE9sz",
+  "kit.work.doneOf": "K\xE9sz: {done} / {total}",
+  "kit.work.doneCount": "K\xE9sz: {done}",
+  "kit.work.elapsed": "eltelt id\u0151: {time}",
+  "kit.work.elapsedShort": "eltelt id\u0151: kevesebb mint egy perc",
+  "kit.work.remaining": "h\xE1tral\xE9v\u0151 id\u0151: kb. {time}",
+  "kit.work.remainingShort": "h\xE1tral\xE9v\u0151 id\u0151: kevesebb mint egy perc",
+  "kit.work.minutes": "{minutes} perc",
+  "kit.work.hours": "{hours} \xF3ra",
+  "kit.work.hoursMinutes": "{hours} \xF3ra {minutes} perc",
+  "kit.work.spent": "AI-felhaszn\xE1l\xE1s:"
 };
 
 // src/locales/sk.ts
@@ -673,7 +705,23 @@ var kitSk = {
   "kit.guiding.kind.stopped": "Vedenie preru\u0161en\xE9",
   "kit.guiding.kind.finished": "Cie\u013E dosiahnut\xFD",
   "kit.guiding.kind.idea": "N\xE1pad",
-  "kit.guiding.kind.note": "Pozn\xE1mka Sprievodcu"
+  "kit.guiding.kind.note": "Pozn\xE1mka Sprievodcu",
+  // DEV-630 — a work in the background (BackgroundWork).
+  "kit.work.state.queued": "\u010Cak\xE1 na spustenie",
+  "kit.work.state.running": "Be\u017E\xED",
+  "kit.work.state.paused": "Preru\u0161en\xE9",
+  "kit.work.state.failed": "Zlyhalo",
+  "kit.work.state.done": "Hotovo",
+  "kit.work.doneOf": "Hotov\xE9 {done} z {total}",
+  "kit.work.doneCount": "Hotov\xE9 {done}",
+  "kit.work.elapsed": "be\u017E\xED {time}",
+  "kit.work.elapsedShort": "be\u017E\xED menej ako min\xFAtu",
+  "kit.work.remaining": "zost\xE1va asi {time}",
+  "kit.work.remainingShort": "zost\xE1va menej ako min\xFAta",
+  "kit.work.minutes": "{minutes} min",
+  "kit.work.hours": "{hours} h",
+  "kit.work.hoursMinutes": "{hours} h {minutes} min",
+  "kit.work.spent": "Spotreba AI:"
 };
 
 // src/i18n.ts
@@ -2497,8 +2545,135 @@ function KitPage({ title, crumb, subtitle, actions, width, children }) {
     /* @__PURE__ */ jsx21(Page4, { title, subtitle, actions, width, children })
   ] });
 }
+
+// src/screens/BackgroundWork.tsx
+import { useEffect as useEffect15, useRef as useRef2, useState as useState14 } from "react";
+import { jsx as jsx22, jsxs as jsxs18 } from "react/jsx-runtime";
+var BACKGROUND_WORK_STATES = ["queued", "running", "paused", "failed", "done"];
+var BACKGROUND_WORK_FIELDS = [
+  "kind",
+  "state",
+  "done",
+  "total",
+  "started_at",
+  "error_code"
+];
+var REFRESH_WHILE_WORKING_MS = 3e3;
+var CLOCK_MS = 1e4;
+var ACTIVE = ["queued", "running"];
+function remainingSeconds(work, now) {
+  const { done, total, started_at } = work;
+  if (done === null || total === null || started_at === null || done <= 0) return null;
+  if (done >= total) return 0;
+  const elapsed = (now - Date.parse(started_at)) / 1e3;
+  if (!(elapsed > 0)) return null;
+  return Math.round((total - done) * elapsed / done);
+}
+function duration(seconds, t, round) {
+  const minutes = round(seconds / 60);
+  if (minutes < 60) return t("kit.work.minutes", { minutes });
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? t("kit.work.hours", { hours }) : t("kit.work.hoursMinutes", { hours, minutes: rest });
+}
+function useNow(moving) {
+  const [now, setNow] = useState14(() => Date.now());
+  useEffect15(() => {
+    if (!moving) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), CLOCK_MS);
+    return () => clearInterval(timer);
+  }, [moving]);
+  return now;
+}
+var TONE = {
+  queued: "bg-[var(--color-state-info-bg)] text-[var(--color-state-info-fg)]",
+  running: "bg-[var(--color-state-info-bg)] text-[var(--color-state-info-fg)]",
+  paused: "bg-[var(--color-state-warning-bg)] text-[var(--color-state-warning-fg)]",
+  failed: "bg-[var(--color-state-error-bg)] text-[var(--color-state-error-fg)]",
+  done: "bg-[var(--color-state-success-bg)] text-[var(--color-state-success-fg)]"
+};
+function BackgroundWork({ label, work, spent, reason, next, actions }) {
+  const t = useKitT();
+  const active = ACTIVE.includes(work.state);
+  const now = useNow(work.state === "running");
+  const { done, total } = work;
+  const facts = [];
+  if (done !== null && total !== null) facts.push(t("kit.work.doneOf", { done, total }));
+  else if (done !== null) facts.push(t("kit.work.doneCount", { done }));
+  if (work.state === "running" && work.started_at !== null) {
+    const elapsed = Math.max(0, (now - Date.parse(work.started_at)) / 1e3);
+    facts.push(elapsed < 60 ? t("kit.work.elapsedShort") : t("kit.work.elapsed", { time: duration(elapsed, t, Math.floor) }));
+    const remaining = remainingSeconds(work, now);
+    if (remaining !== null && done !== null && total !== null && done < total) {
+      facts.push(
+        remaining < 60 ? t("kit.work.remainingShort") : t("kit.work.remaining", { time: duration(remaining, t, Math.ceil) })
+      );
+    }
+  }
+  if (spent) facts.push(`${t("kit.work.spent")} ${spent}`);
+  const share = total !== null && total > 0 && done !== null ? Math.min(100, done / total * 100) : null;
+  return /* @__PURE__ */ jsxs18(
+    "section",
+    {
+      role: "status",
+      "aria-live": "polite",
+      "aria-label": label,
+      className: "rounded-md border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] p-3",
+      children: [
+        /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center gap-2", children: [
+          active ? /* @__PURE__ */ jsx22(
+            "span",
+            {
+              "data-testid": "background-work-running",
+              "aria-hidden": "true",
+              className: "inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border-default)] border-t-[var(--color-accent-primary)]"
+            }
+          ) : null,
+          /* @__PURE__ */ jsx22("span", { className: "font-medium text-[var(--color-text-primary)]", children: label }),
+          /* @__PURE__ */ jsx22("span", { className: `rounded px-2 py-0.5 text-xs font-medium ${TONE[work.state]}`, children: t(`kit.work.state.${work.state}`) }),
+          actions ? /* @__PURE__ */ jsx22("span", { className: "ml-auto flex items-center gap-2", children: actions }) : null
+        ] }),
+        work.state !== "queued" && (share !== null || work.state === "running") ? /* @__PURE__ */ jsx22(
+          "div",
+          {
+            role: "progressbar",
+            "aria-label": label,
+            "aria-valuemin": share !== null ? 0 : void 0,
+            "aria-valuemax": share !== null ? total ?? void 0 : void 0,
+            "aria-valuenow": share !== null ? done ?? void 0 : void 0,
+            className: "mt-2 h-1.5 w-full overflow-hidden rounded bg-[var(--color-state-muted-bg)]",
+            children: /* @__PURE__ */ jsx22(
+              "div",
+              {
+                className: `h-full rounded ${share === null ? "w-1/3 animate-pulse" : ""} ${work.state === "failed" ? "bg-[var(--color-status-error)]" : "bg-[var(--color-accent-primary)]"}`,
+                style: share !== null ? { width: `${share}%` } : void 0
+              }
+            )
+          }
+        ) : null,
+        facts.length > 0 ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-secondary)]", children: facts.join(" \xB7 ") }) : null,
+        work.state === "failed" && reason ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-error)]", children: reason }) : null,
+        (work.state === "done" || work.state === "failed") && next ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-primary)]", children: next }) : null
+      ]
+    }
+  );
+}
+function useRefreshWhileWorking(works, reload, everyMs = REFRESH_WHILE_WORKING_MS) {
+  const latest = useRef2(reload);
+  latest.current = reload;
+  const working = works.some((w) => w != null && ACTIVE.includes(w.state));
+  useEffect15(() => {
+    if (!working) return;
+    const timer = setInterval(() => latest.current(), everyMs);
+    return () => clearInterval(timer);
+  }, [working, everyMs]);
+}
 export {
   ADMIN_ROLE,
+  BACKGROUND_WORK_FIELDS,
+  BACKGROUND_WORK_STATES,
+  BackgroundWork,
   KIT_MESSAGES,
   KitBackLink,
   KitFields,
@@ -2508,6 +2683,7 @@ export {
   ManifestError,
   NAV_LABEL_MAX,
   PASSWORD_MIN_LENGTH,
+  REFRESH_WHILE_WORKING_MS,
   STANDARD_ENDPOINTS,
   STANDARD_ROLES,
   TEMPLATES,
@@ -2525,5 +2701,6 @@ export {
   roleLabel,
   useFrame,
   useKitT,
+  useRefreshWhileWorking,
   useWebAccount
 };

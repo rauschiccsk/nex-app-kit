@@ -90,6 +90,30 @@ nenaťahujú) a zoznam pole–hodnota (hlavička dokladu, súhrn) cez `KitFields
 texte. Vzniklo vo Vizuáli NEX DualBook 0.1.0 (26.11.2026) na pokyn: „…pre všetky nové projekty a ne riešiť ich
 osobitne.“
 
+## Práca na pozadí (DEV-630, od v0.27.0)
+
+Prácu, ktorá beží na pozadí dlhšie ako pár sekúnd, ukazuj prvkom `BackgroundWork` — na obrazovke, kde ju človek
+spustil, aj na Prehľade. Server ju dá v tvare `BackgroundWork` z `nex_app_kit` (KONTRAKT.md, „Práca na pozadí“);
+kým beží, obrazovka sa pýta servera sama.
+
+```tsx
+useRefreshWhileWorking([collection.work], reload);
+
+{collection.work && (
+  <BackgroundWork
+    label={t("app.etalon.work." + collection.work.kind)}
+    work={collection.work}
+    spent={formatCost(collection.spent)}
+    reason={collection.work.error_code && t("app.errors." + collection.work.error_code)}
+    next={t("app.etalon.next.reviewPairs")}
+  />
+)}
+```
+
+Človek bez otázky vidí, že sa pracuje, koľko je hotové z koľkých, ako dlho to beží a koľko asi zostáva, čo práca
+minula a ako skončila. Vzniklo po importe etalónu v Orthodox Hermenii (05.12.2026): „…všetko musí byť jasné
+a intuitívne … ja tam nevidím, že prebieha niečo v pozadí.“
+
 ## Server
 
 Python balík `nex_app_kit` v priečinku `server/` (FastAPI, SQLAlchemy 2, Alembic):

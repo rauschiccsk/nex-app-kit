@@ -134,6 +134,22 @@ export const kitSk = {
   "kit.guiding.kind.finished": "Cieľ dosiahnutý",
   "kit.guiding.kind.idea": "Nápad",
   "kit.guiding.kind.note": "Poznámka Sprievodcu",
+  // DEV-630 — a work in the background (BackgroundWork).
+  "kit.work.state.queued": "Čaká na spustenie",
+  "kit.work.state.running": "Beží",
+  "kit.work.state.paused": "Prerušené",
+  "kit.work.state.failed": "Zlyhalo",
+  "kit.work.state.done": "Hotovo",
+  "kit.work.doneOf": "Hotové {done} z {total}",
+  "kit.work.doneCount": "Hotové {done}",
+  "kit.work.elapsed": "beží {time}",
+  "kit.work.elapsedShort": "beží menej ako minútu",
+  "kit.work.remaining": "zostáva asi {time}",
+  "kit.work.remainingShort": "zostáva menej ako minúta",
+  "kit.work.minutes": "{minutes} min",
+  "kit.work.hours": "{hours} h",
+  "kit.work.hoursMinutes": "{hours} h {minutes} min",
+  "kit.work.spent": "Spotreba AI:",
 } satisfies Record<string, Message>;
 
 export type KitMessageKey = keyof typeof kitSk;

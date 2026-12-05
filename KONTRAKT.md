@@ -187,6 +187,35 @@ Kostra má stráž `src/test/shared-copies.test.ts`: úložisko bez prihlásenia
 nehádá, ktoré úložisko číta zo servera — jej prvá podoba to hádala a prehliadla úložisko, ktoré načíta údaje cez vlastnú
 pomocnú funkciu (DEV-316).
 
+## Práca na pozadí (DEV-630)
+
+Práca, ktorá beží na pozadí dlhšie ako pár sekúnd (import, prevod, rozpoznanie, spracovanie AI, párovanie, výpočet,
+export), sa ukazuje prvkom `BackgroundWork` z nex-app-kit — na obrazovke, kde ju človek spustil, aj na Prehľade
+aplikácie, kým beží a keď skončí. Človek bez otázky vidí, **že sa pracuje** (pohyblivý znak), **koľko je hotové
+z koľkých, ako dlho to beží a koľko asi zostáva**, čo práca minula (`spent`, pri AI) a ako skončila — pri chybe
+dôvod a ďalší krok. 05.12.2026 Orthodox Hermenia: párovanie bežalo 19 minút a 181-krát volalo Clauda, obrazovka
+ukazovala len „Párovanie“ a „100 / 100“ (DEV-630).
+
+- Server dá prácu v tvare nižšie (`nex_app_kit.BackgroundWork`); úloha priebežne zapisuje `done` a `total`, len čo
+  vie, koľko jej toho čaká — bez nich prvok ukáže len pohyb a čas.
+- Obrazovka povie svojimi slovami, čo beží (`label`), prečo práca zlyhala (`reason` podľa `error_code`) a čo má
+  človek urobiť ďalej (`next`); tlačidlá práce (prerušiť, pokračovať, skúsiť znova) dá do `actions`.
+- Kým práca beží alebo čaká, obrazovka sa pýta servera sama — `useRefreshWhileWorking([práca], obnov)` každé
+  3 sekundy; keď skončí, prestane.
+- Tlačidlo, ktoré prácu spúšťa, sa počas behu neponúka.
+
+| pole | hodnota | čo znamená |
+|---|---|---|
+| `kind` | text | Druh práce — kód aplikácie (`pair_collection`); obrazovka podľa neho povie, čo beží. |
+| `state` | `queued` / `running` / `paused` / `failed` / `done` | Čaká na spustenie, beží, prerušená, zlyhala, hotová. |
+| `done` | celé číslo alebo `null` | Koľko je hotové; `null`, kým práca nevie počítať. |
+| `total` | celé číslo alebo `null` | Z koľkých; `null`, kým to práca nevie. |
+| `started_at` | čas ISO 8601 alebo `null` | Kedy začala — z neho prvok počíta, ako dlho beží a koľko asi zostáva. |
+| `error_code` | text alebo `null` | Pri `failed` kód chyby aplikácie; vetu k nemu povie obrazovka. |
+
+Tabuľku strážia `test/background-work.test.tsx` (polia a stavy prvku) a `server/tests/test_background_work.py`
+(polia a stavy tvaru servera).
+
 ## Dokumenty aplikácie
 
 - Verzia aplikácie: server hlási `APP_VERSION`, ktorú dodá kokpit pri nasadení; bez nej najnovšiu verziu z poznámok
