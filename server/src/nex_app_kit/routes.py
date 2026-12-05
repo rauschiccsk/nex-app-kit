@@ -26,7 +26,7 @@ from . import claude, docs
 from .errors import KitError, conflict, invalid, not_found, request_language
 from .i18n import tr
 from .installation import Installation
-from .kit import ADMIN_ROLE, ADMIN_USERNAME
+from .kit import ADMIN_USERNAME
 from .layout import SIDEBAR_WIDTH
 from .manager import LaunchRefused, ManagerUnavailable, admission_problem, ticket_expiry
 from .models import AgentSetting, Session, UsedLaunchToken, User, UserLayout
