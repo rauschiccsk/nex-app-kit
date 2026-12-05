@@ -7,6 +7,15 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.29.0
+- `[nové]` `[vzhľad]` **Úprava a mazanie v riadku tabuľky sú v každej aplikácii ceruzka a kôš** (DEV-641). Director
+  05.12.2026 pri Moduloch NEX Managera 1.9.0, kde boli textové odkazy: „úpravy a mazanie vždy dávame ako malé ikony.
+  Chcem mať jednotný dizajn, preto všade chcem mať rovnako“. Kit aj kostra stoja na nex-shared v0.46.0, ktorá ponúka
+  `RowEditButton` a `RowDeleteButton` — tie isté ikony, aké majú Používatelia (tie ich teraz používajú tiež a ikony
+  majú navyše meno pre čítačku obrazovky). Aplikácia ich berie priamo z `nex-shared`; ostatné akcie riadku ostávajú
+  krátkym textom. S nex-shared prichádzajú aj v0.45.0 (položka ponuky povie, na čo slúži) a v0.45.1 (formulár stojí
+  na telefóne v jednom stĺpci).
+
 ## v0.28.0
 - `[zmena]` **Vymazať sa nedá len účet `admin` — každého iného človeka správca vymaže, aj iného správcu** (DEV-638).
   Director 05.12.2026: „jediný účet, ktorý sa nebude dať mazať je "admin" ostatné áno“. Dovtedy šablóna nevymazala
