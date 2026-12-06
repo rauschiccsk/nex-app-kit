@@ -7,6 +7,18 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.30.0
+- `[nové]` `[vzhľad]` **Téma farieb popri svetlom a tmavom režime** (DEV-642). Director 06.12.2026: „chcel by som mať aj
+  v kokpite ale aj v našich aplikáciach toršku živšie farby … nechcem zahodiť túto farebnú kombináciu čo máme, len by
+  som chcel pridať ako ďaľšie nastavenie (theme)“ a „aby okrem v Nastaveniach bolo možné vybrať theme aj vedľa režimu
+  hore“. Každá aplikácia na šablóne ponúka tému v hornej lište vedľa prepínača režimu aj v Nastavenia → Moje konto (aj
+  aplikácia spúšťaná z NEX Managera). Téma sa ukladá s rozložením obrazovky osoby (`kit_user_layouts.theme`, migrácia
+  `kit_0006`, `PUT /user-layout` s `theme`), takže platí na každom počítači; server berie slovo témy, zoznam tém je
+  v nex-shared. Kto nič nevyberie, má „Základnú“ — doterajšie farby.
+- `[nové]` nex-shared **v0.47.0** v šablóne aj v jej kostre: `ThemePicker`, `THEMES`, `applyTheme` a triedy farby textu
+  podľa úlohy (`text-role-name`, `-version`, `-time`, `-code`, `-number`, `-heading`, `-link`). Svetlý a tmavý sa
+  odteraz volajú režim („Prepnúť na svetlý režim“).
+
 ## v0.29.0
 - `[nové]` `[vzhľad]` **Úprava a mazanie v riadku tabuľky sú v každej aplikácii ceruzka a kôš** (DEV-641). Director
   05.12.2026 pri Moduloch NEX Managera 1.9.0, kde boli textové odkazy: „úpravy a mazanie vždy dávame ako malé ikony.

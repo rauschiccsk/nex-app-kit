@@ -3,6 +3,7 @@ frontend's handle (sent in every answer as ``limits``)."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -15,3 +16,7 @@ class Limit:
 
 #: The cockpit's bounds (DEV-82): narrow enough for a laptop, wide enough for long names.
 SIDEBAR_WIDTH = Limit(min=180, max=360, default=224)
+
+
+#: DEV-642 — what a colour theme's word looks like (``zakladna``, ``ziva``): the list of themes is nex-shared's.
+THEME_WORD = re.compile(r"[a-z][a-z0-9-]{0,31}")

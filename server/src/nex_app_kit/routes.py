@@ -27,7 +27,7 @@ from .errors import KitError, conflict, invalid, not_found, request_language
 from .i18n import tr
 from .installation import Installation
 from .kit import ADMIN_USERNAME
-from .layout import SIDEBAR_WIDTH
+from .layout import SIDEBAR_WIDTH, THEME_WORD
 from .manager import LaunchRefused, ManagerUnavailable, admission_problem, ticket_expiry
 from .models import AgentSetting, Session, UsedLaunchToken, User, UserLayout
 from .passwords import DUMMY_HASH, check_new_password, hash_password, verify_password
@@ -109,6 +109,8 @@ class AgentBody(BaseModel):
 class LayoutBody(BaseModel):
     sidebar_width: int | None = None
     sidebar_collapsed: bool | None = None
+    #: DEV-642 — the person's colour theme; ``None`` returns to „Základná“.
+    theme: str | None = None
 
 
 # ── shapes of answers ────────────────────────────────────────────────────────────────────────────
@@ -146,6 +148,7 @@ def layout_read(row: UserLayout | None) -> dict[str, Any]:
     return {
         "sidebar_width": row.sidebar_width if row else None,
         "sidebar_collapsed": row.sidebar_collapsed if row else False,
+        "theme": row.theme if row else None,
         "limits": {
             "sidebar_width": {"min": SIDEBAR_WIDTH.min, "max": SIDEBAR_WIDTH.max, "default": SIDEBAR_WIDTH.default}
         },
@@ -602,6 +605,12 @@ def build_router(kit: AppKit) -> APIRouter:
             row.sidebar_width = width
         if "sidebar_collapsed" in sent and body.sidebar_collapsed is not None:
             row.sidebar_collapsed = body.sidebar_collapsed
+        if "theme" in sent:
+            # DEV-642 — the word is kept as sent; which themes exist is nex-shared's list (an unknown word reads as
+            # „Základná“ there), so a new theme needs no change here. Only a word that could be no theme is refused.
+            if body.theme is not None and not THEME_WORD.fullmatch(body.theme):
+                raise invalid("kit.server.layoutTheme", "KIT-LAYOUT-THEME")
+            row.theme = body.theme
         row.updated_at = kit.clock()
         db.commit()
         return layout_read(row)

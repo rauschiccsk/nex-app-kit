@@ -8,6 +8,7 @@
 //   Kontá webu   — an app with a web (DEV-523); for an admin only: the requests to decide, accounts off and on
 // Each tab loads its data when it is opened (SettingsShell mounts only the active tab).
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useStore } from "zustand";
 import {
   AgentsPanel,
   Card,
@@ -15,6 +16,7 @@ import {
   SessionsPanel,
   SettingsShell,
   SystemSettingsPanel,
+  ThemePicker,
   UsersPanel,
   type AgentDraft,
   type SettingsCategory,
@@ -178,7 +180,10 @@ function ReadOnlyField({ label, value }: { label: string; value: string }) {
 function AccountTab() {
   const t = useKitT();
   const { language } = useLanguage();
-  const { api, manifest, user, setUser } = useFrame();
+  const { api, manifest, user, setUser, layout: store } = useFrame();
+  // DEV-642 — the person's colour theme, kept with their layout: the same choice as beside the light/dark switch.
+  const theme = useStore(store, (s) => s.layout?.theme ?? null);
+  const saveLayout = useStore(store, (s) => s.save);
   if (!user) return null;
 
   if (manifest.auth === "manager") {
@@ -192,6 +197,11 @@ function AccountTab() {
             <ReadOnlyField label={t("user.username")} value={user.username} />
             <ReadOnlyField label={t("user.role")} value={roleLabel(user.role, t)} />
           </div>
+        </Card>
+        <Card className="max-w-3xl mt-4 p-4">
+          <h3 className="text-sm font-semibold text-[var(--color-text-secondary)] mb-1">{t("theme.label")}</h3>
+          <p className="mb-3 text-xs text-[var(--color-text-muted)]">{t("theme.hint")}</p>
+          <ThemePicker theme={theme} onChange={(next) => void saveLayout({ theme: next })} />
         </Card>
       </div>
     );
@@ -214,6 +224,8 @@ function AccountTab() {
       onLanguageChange={async (next) => {
         setUser(await api.setLanguage(next));
       }}
+      theme={theme}
+      onThemeChange={(next) => saveLayout({ theme: next })}
       passwordMinLength={PASSWORD_MIN_LENGTH}
       onSaveProfile={async ({ email, first_name, last_name }) => {
         setUser(await api.updateMe({ email, first_name, last_name }));

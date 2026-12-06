@@ -33,6 +33,7 @@
   "kit.server.launch.unknown": "NEX Manager túto osobu nepozná.",
   "kit.server.launch.used": "Tento lístok na spustenie už bol použitý. Otvor aplikáciu znova z NEX Managera.",
   "kit.server.layoutWidth": "Šírka ľavého panela musí byť od {min} do {max} px.",
+  "kit.server.layoutTheme": "Téma sa nedá uložiť — také slovo témou byť nemôže.",
   "kit.server.locked": "Príliš veľa nesprávnych pokusov. Skús to znova o {minutes} min.",
   "kit.server.managerExpired": "Prihlásenie vypršalo. Aplikáciu otvor znova z NEX Managera.",
   "kit.server.nameTooLong": "{what} môže mať najviac {max} znakov.",

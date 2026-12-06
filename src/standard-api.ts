@@ -148,11 +148,13 @@ export interface LayoutLimit {
 export interface UserLayout {
   sidebar_width: number | null;
   sidebar_collapsed: boolean;
+  /** DEV-642 — the person's colour theme (a word of nex-shared's `THEMES`); null: „Základná“. */
+  theme: string | null;
   limits: { sidebar_width: LayoutLimit };
 }
 
 /** Only the fields sent change; a width of null returns to the default. */
-export type UserLayoutChanges = Partial<Pick<UserLayout, "sidebar_width" | "sidebar_collapsed">>;
+export type UserLayoutChanges = Partial<Pick<UserLayout, "sidebar_width" | "sidebar_collapsed" | "theme">>;
 
 /** „Ako začať“ — the app's own guide, written by the agent into the project's documents. */
 export interface GettingStartedRead {

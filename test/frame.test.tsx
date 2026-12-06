@@ -180,14 +180,39 @@ describe("top bar", () => {
     expect(await within(header).findByText(label)).toBeInTheDocument();
   });
 
-  it("switches the theme and remembers it for the person", async () => {
+  it("switches light and dark — the mode — and remembers it for the person", async () => {
     renderApp({ user: ADMIN });
     await screen.findByText("v0.1.0");
     expect(document.documentElement).toHaveClass("dark");
 
-    fireEvent.click(screen.getByRole("button", { name: "Prepnúť na svetlú tému" }));
+    fireEvent.click(screen.getByRole("button", { name: "Prepnúť na svetlý režim" }));
 
     expect(document.documentElement).not.toHaveClass("dark");
     expect(window.localStorage.getItem("nex_dark_jan")).toBe("false");
+  });
+});
+
+// DEV-642 — a colour theme on top of light and dark, chosen beside the switch in the top bar (the Director: „aby okrem
+// v Nastaveniach bolo možné vybrať theme aj vedľa režimu hore - miesto tam je“) and kept with the person's layout.
+describe("the colour theme", () => {
+  it("⚠️ chosen in the top bar it goes on the page and is kept on the server", async () => {
+    const { calls } = renderApp({ user: ADMIN });
+    const { header } = await frame();
+    const picker = await within(header).findByRole("combobox", { name: "Téma" });
+    expect(picker).toHaveValue("zakladna");
+    expect(document.documentElement.dataset.theme).toBe("zakladna");
+
+    fireEvent.change(picker, { target: { value: "ziva" } });
+
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ziva"));
+    expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ziva" } });
+  });
+
+  it("the person's theme comes with their layout, on every computer", async () => {
+    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "ziva" } } });
+
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ziva"));
+    const { header } = await frame();
+    expect(within(header).getByRole("combobox", { name: "Téma" })).toHaveValue("ziva");
   });
 });

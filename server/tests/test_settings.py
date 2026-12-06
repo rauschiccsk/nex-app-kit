@@ -257,6 +257,7 @@ def test_a_new_person_has_the_default_layout_and_its_bounds(make_app):
     assert app.client.get("/api/v1/user-layout").json() == {
         "sidebar_width": None,
         "sidebar_collapsed": False,
+        "theme": None,
         "limits": LIMITS,
     }
 
@@ -267,7 +268,7 @@ def test_only_what_is_sent_changes(make_app):
 
     response = app.client.put("/api/v1/user-layout", json={"sidebar_collapsed": True})
 
-    assert response.json() == {"sidebar_width": 300, "sidebar_collapsed": True, "limits": LIMITS}
+    assert response.json() == {"sidebar_width": 300, "sidebar_collapsed": True, "theme": None, "limits": LIMITS}
     assert app.client.put("/api/v1/user-layout", json={"sidebar_width": None}).json()["sidebar_width"] is None
 
 
@@ -283,12 +284,44 @@ def test_a_width_out_of_bounds_is_refused(make_app, width):
 
 def test_every_person_has_their_own_layout(make_app):
     app = as_admin(make_app)
-    app.client.put("/api/v1/user-layout", json={"sidebar_width": 300})
+    app.client.put("/api/v1/user-layout", json={"sidebar_width": 300, "theme": "ziva"})
     app.user("eva")
     eva = app.other_browser()
     app.login("eva", client=eva)
 
     assert eva.get("/api/v1/user-layout").json()["sidebar_width"] is None
+    assert eva.get("/api/v1/user-layout").json()["theme"] is None
+
+
+# DEV-642 — the person's colour theme is kept with their layout: the same in the top bar and in Moje konto, on every
+# computer. The Director, 06.12.2026: „aby okrem v Nastaveniach bolo možné vybrať theme aj vedľa režimu hore“.
+def test_the_theme_is_kept_and_none_returns_to_the_basic_one(make_app):
+    app = as_admin(make_app)
+    app.client.put("/api/v1/user-layout", json={"sidebar_width": 300})
+
+    chosen = app.client.put("/api/v1/user-layout", json={"theme": "ziva"}).json()
+
+    assert (chosen["theme"], chosen["sidebar_width"]) == ("ziva", 300)
+    assert app.client.get("/api/v1/user-layout").json()["theme"] == "ziva"
+    assert app.client.put("/api/v1/user-layout", json={"sidebar_collapsed": True}).json()["theme"] == "ziva"
+    assert app.client.put("/api/v1/user-layout", json={"theme": None}).json()["theme"] is None
+
+
+def test_a_theme_nex_shared_adds_later_is_kept_without_a_change_here(make_app):
+    app = as_admin(make_app)
+
+    assert app.client.put("/api/v1/user-layout", json={"theme": "morska-2"}).json()["theme"] == "morska-2"
+
+
+@pytest.mark.parametrize("word", ["", "Ziva", "živá", "ziva theme", "x" * 33])
+def test_a_word_that_could_be_no_theme_is_refused(make_app, word):
+    app = as_admin(make_app)
+
+    response = app.client.put("/api/v1/user-layout", json={"theme": word})
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Téma sa nedá uložiť — také slovo témou byť nemôže."
+    assert app.client.get("/api/v1/user-layout").json()["theme"] is None
 
 
 # ── Aktualizácie, Ako začať, health ─────────────────────────────────────────────────────────────────

@@ -86,7 +86,12 @@ describe("Systém", () => {
       },
     });
 
-    const choice = await screen.findByRole("combobox");
+    // DEV-642: the top bar has its own choice — the theme's.
+    const choice = await waitFor(() => {
+      const found = screen.getAllByRole("combobox").find((c) => c.getAttribute("aria-label") !== "Téma");
+      expect(found).toBeDefined();
+      return found!;
+    });
     expect(choice).toHaveValue("g-2");
     expect(screen.getByRole("option", { name: "Vedenie" })).toBeInTheDocument();
   });
@@ -309,5 +314,22 @@ describe("the kit's own settings and sessions (DEV-252)", () => {
     expect(await screen.findByText("eva")).toBeInTheDocument();
     expect(screen.queryByText("u9")).not.toBeInTheDocument();
     expect(screen.getByText("Kto je prihlásený a odkedy. Zrušená relácia prestane platiť hneď.")).toBeInTheDocument();
+  });
+});
+
+// DEV-642 — Moje konto offers the colour theme — the same choice as beside the light/dark switch in the top bar, kept
+// with the person's layout; an app launched from NEX Manager too (its account is otherwise read-only there).
+describe("Moje konto — the colour theme", () => {
+  it.each(["password", "manager"] as const)("with %s sign-in, the theme is chosen here and kept", async (auth) => {
+    const { calls } = renderApp({ path: "/settings", manifest: { auth }, user: ADMIN });
+    fireEvent.click(await screen.findByRole("tab", { name: "Moje konto" }));
+
+    const main = document.querySelector("main") as HTMLElement;
+    const picker = await within(main).findByRole("combobox", { name: "Téma" });
+    expect(within(main).getByText("Farby aplikácie. Svetlý či tmavý režim prepína tlačidlo vpravo hore.")).toBeInTheDocument();
+    fireEvent.change(picker, { target: { value: "ziva" } });
+
+    await waitFor(() => expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ziva" } }));
+    expect(document.documentElement.dataset.theme).toBe("ziva");
   });
 });

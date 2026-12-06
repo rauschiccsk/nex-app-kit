@@ -190,6 +190,8 @@ class UserLayout(KitBase):
     )
     sidebar_width: Mapped[int | None] = mapped_column(Integer)
     sidebar_collapsed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    #: DEV-642 — the person's colour theme (a word of nex-shared's ``THEMES``); ``None`` = „Základná“.
+    theme: Mapped[str | None] = mapped_column(String(32))
     updated_at: Mapped[datetime] = _now_column()
 
 

@@ -1,7 +1,8 @@
 // The top bar of „NSV štandard“: where you are (the name of the place in the left panel) and the light/dark switch,
 // as in the cockpit's Topbar.tsx.
 import { useLocation } from "react-router-dom";
-import { Header, ThemeToggle } from "nex-shared";
+import { Header, ThemePicker, ThemeToggle } from "nex-shared";
+import { useStore } from "zustand";
 
 import { useFrame } from "../../frame/FrameContext";
 import { useTheme } from "../../frame/theme";
@@ -34,9 +35,11 @@ export function labelAmong(pathname: string, places: readonly { path: string; la
 
 export function NsvTopbar() {
   const t = useKitT();
-  const { manifest } = useFrame();
+  const { manifest, layout: store } = useFrame();
   const { pathname } = useLocation();
   const { isDark, toggleDark } = useTheme();
+  const theme = useStore(store, (s) => s.layout?.theme ?? null);
+  const saveLayout = useStore(store, (s) => s.save);
 
   return (
     <Header
@@ -49,6 +52,9 @@ export function NsvTopbar() {
       right={
         <div className="flex items-center gap-2">
           {guided(manifest) && <GuideButton />}
+          {/* DEV-642 — the colour theme beside the light/dark switch (the Director: „aby okrem v Nastaveniach bolo
+              možné vybrať theme aj vedľa režimu hore - miesto tam je“); the same choice as in Moje konto. */}
+          <ThemePicker compact theme={theme} onChange={(next) => void saveLayout({ theme: next })} />
           <ThemeToggle theme={isDark ? "dark" : "light"} onToggle={toggleDark} />
         </div>
       }

@@ -159,6 +159,7 @@ export function previewHandlers(options: PreviewOptions): HttpHandler[] {
   let layout: UserLayout = {
     sidebar_width: null,
     sidebar_collapsed: false,
+    theme: null,
     limits: { sidebar_width: { min: 180, max: 360, default: 224 } },
   };
   const agents: Record<string, AgentSettingRead> = Object.fromEntries(

@@ -33,6 +33,7 @@
   "kit.server.launch.unknown": "A NEX Manager nem ismeri ezt a személyt.",
   "kit.server.launch.used": "Ezt az indítójegyet már felhasználták. Nyisd meg újra az alkalmazást a NEX Managerből.",
   "kit.server.layoutWidth": "A bal oldali panel szélessége {min} és {max} px között lehet.",
+  "kit.server.layoutTheme": "A téma nem menthető — ilyen szó nem lehet téma.",
   "kit.server.locked": "Túl sok sikertelen próbálkozás. Próbáld újra {minutes} perc múlva.",
   "kit.server.managerExpired": "A bejelentkezés lejárt. Nyisd meg újra az alkalmazást a NEX Managerből.",
   "kit.server.nameTooLong": "A(z) {what} legfeljebb {max} karakter lehet.",

@@ -22,6 +22,7 @@ type Answer = unknown | ((body: unknown) => unknown);
 export const LAYOUT: UserLayout = {
   sidebar_width: null,
   sidebar_collapsed: false,
+  theme: null,
   limits: { sidebar_width: { min: 180, max: 360, default: 224 } },
 };
 

@@ -33,6 +33,7 @@
   "kit.server.launch.unknown": "NEX Manager does not know this person.",
   "kit.server.launch.used": "This launch ticket has already been used. Open the app again from NEX Manager.",
   "kit.server.layoutWidth": "The left panel must be from {min} to {max} px wide.",
+  "kit.server.layoutTheme": "The theme cannot be kept — no theme has such a word.",
   "kit.server.locked": "Too many wrong attempts. Try again in {minutes} min.",
   "kit.server.managerExpired": "The sign-in has expired. Open the app again from NEX Manager.",
   "kit.server.nameTooLong": "{what} may have at most {max} characters.",
