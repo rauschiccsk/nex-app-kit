@@ -7,6 +7,11 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.30.1
+- `[oprava]` `[vzhľad]` nex-shared **v0.47.1** v šablóne aj v jej kostre: téma Živá nemýli farbou — vlastný odtieň má len
+  názov, verzia a odkaz, ďaleko od farieb stavov; dátum, číslo, kód a nadpis vynikajú neutrálnou farbou; pásy stavov
+  sú jemnejšie (DEV-643).
+
 ## v0.30.0
 - `[nové]` `[vzhľad]` **Téma farieb popri svetlom a tmavom režime** (DEV-642). Director 06.12.2026: „chcel by som mať aj
   v kokpite ale aj v našich aplikáciach toršku živšie farby … nechcem zahodiť túto farebnú kombináciu čo máme, len by
