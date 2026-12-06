@@ -65,6 +65,7 @@ var en_default = {
   "kit.server.launch.unknown": "NEX Manager does not know this person.",
   "kit.server.launch.used": "This launch ticket has already been used. Open the app again from NEX Manager.",
   "kit.server.layoutWidth": "The left panel must be from {min} to {max} px wide.",
+  "kit.server.layoutTheme": "The theme cannot be kept \u2014 no theme has such a word.",
   "kit.server.locked": "Too many wrong attempts. Try again in {minutes} min.",
   "kit.server.managerExpired": "The sign-in has expired. Open the app again from NEX Manager.",
   "kit.server.nameTooLong": "{what} may have at most {max} characters.",
@@ -151,6 +152,7 @@ var hu_default = {
   "kit.server.launch.unknown": "A NEX Manager nem ismeri ezt a szem\xE9lyt.",
   "kit.server.launch.used": "Ezt az ind\xEDt\xF3jegyet m\xE1r felhaszn\xE1lt\xE1k. Nyisd meg \xFAjra az alkalmaz\xE1st a NEX Managerb\u0151l.",
   "kit.server.layoutWidth": "A bal oldali panel sz\xE9less\xE9ge {min} \xE9s {max} px k\xF6z\xF6tt lehet.",
+  "kit.server.layoutTheme": "A t\xE9ma nem menthet\u0151 \u2014 ilyen sz\xF3 nem lehet t\xE9ma.",
   "kit.server.locked": "T\xFAl sok sikertelen pr\xF3b\xE1lkoz\xE1s. Pr\xF3b\xE1ld \xFAjra {minutes} perc m\xFAlva.",
   "kit.server.managerExpired": "A bejelentkez\xE9s lej\xE1rt. Nyisd meg \xFAjra az alkalmaz\xE1st a NEX Managerb\u0151l.",
   "kit.server.nameTooLong": "A(z) {what} legfeljebb {max} karakter lehet.",
@@ -237,6 +239,7 @@ var sk_default = {
   "kit.server.launch.unknown": "NEX Manager t\xFAto osobu nepozn\xE1.",
   "kit.server.launch.used": "Tento l\xEDstok na spustenie u\u017E bol pou\u017Eit\xFD. Otvor aplik\xE1ciu znova z NEX Managera.",
   "kit.server.layoutWidth": "\u0160\xEDrka \u013Eav\xE9ho panela mus\xED by\u0165 od {min} do {max} px.",
+  "kit.server.layoutTheme": "T\xE9ma sa ned\xE1 ulo\u017Ei\u0165 \u2014 tak\xE9 slovo t\xE9mou by\u0165 nem\xF4\u017Ee.",
   "kit.server.locked": "Pr\xEDli\u0161 ve\u013Ea nespr\xE1vnych pokusov. Sk\xFAs to znova o {minutes} min.",
   "kit.server.managerExpired": "Prihl\xE1senie vypr\u0161alo. Aplik\xE1ciu otvor znova z NEX Managera.",
   "kit.server.nameTooLong": "{what} m\xF4\u017Ee ma\u0165 najviac {max} znakov.",
@@ -382,6 +385,7 @@ function previewHandlers(options) {
   let layout = {
     sidebar_width: null,
     sidebar_collapsed: false,
+    theme: null,
     limits: { sidebar_width: { min: 180, max: 360, default: 224 } }
   };
   const agents = Object.fromEntries(

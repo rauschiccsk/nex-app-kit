@@ -1460,6 +1460,7 @@ function NotFoundPage() {
 
 // src/templates/nsv-standard/pages/SettingsPage.tsx
 import { useCallback as useCallback3, useEffect as useEffect8, useMemo as useMemo4, useState as useState9 } from "react";
+import { useStore } from "zustand";
 import {
   AgentsPanel,
   Card as Card4,
@@ -1467,6 +1468,7 @@ import {
   SessionsPanel,
   SettingsShell,
   SystemSettingsPanel,
+  ThemePicker,
   UsersPanel,
   useLanguage as useLanguage3
 } from "nex-shared";
@@ -1728,18 +1730,27 @@ function ReadOnlyField({ label, value }) {
 function AccountTab() {
   const t = useKitT();
   const { language } = useLanguage3();
-  const { api, manifest, user, setUser } = useFrame();
+  const { api, manifest, user, setUser, layout: store } = useFrame();
+  const theme = useStore(store, (s) => s.layout?.theme ?? null);
+  const saveLayout = useStore(store, (s) => s.save);
   if (!user) return null;
   if (manifest.auth === "manager") {
-    return /* @__PURE__ */ jsx12("div", { className: "p-6", children: /* @__PURE__ */ jsxs10(Card4, { className: "max-w-3xl", children: [
-      /* @__PURE__ */ jsx12("p", { className: "mb-4 text-sm text-[var(--color-text-secondary)]", children: t("kit.settings.managedByManager") }),
-      /* @__PURE__ */ jsxs10("div", { className: "grid grid-cols-2 gap-3", children: [
-        /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("kit.settings.fullName"), value: personName(user) }),
-        /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("kit.settings.email"), value: user.email }),
-        /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("user.username"), value: user.username }),
-        /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("user.role"), value: roleLabel(user.role, t) })
+    return /* @__PURE__ */ jsxs10("div", { className: "p-6", children: [
+      /* @__PURE__ */ jsxs10(Card4, { className: "max-w-3xl", children: [
+        /* @__PURE__ */ jsx12("p", { className: "mb-4 text-sm text-[var(--color-text-secondary)]", children: t("kit.settings.managedByManager") }),
+        /* @__PURE__ */ jsxs10("div", { className: "grid grid-cols-2 gap-3", children: [
+          /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("kit.settings.fullName"), value: personName(user) }),
+          /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("kit.settings.email"), value: user.email }),
+          /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("user.username"), value: user.username }),
+          /* @__PURE__ */ jsx12(ReadOnlyField, { label: t("user.role"), value: roleLabel(user.role, t) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs10(Card4, { className: "max-w-3xl mt-4 p-4", children: [
+        /* @__PURE__ */ jsx12("h3", { className: "text-sm font-semibold text-[var(--color-text-secondary)] mb-1", children: t("theme.label") }),
+        /* @__PURE__ */ jsx12("p", { className: "mb-3 text-xs text-[var(--color-text-muted)]", children: t("theme.hint") }),
+        /* @__PURE__ */ jsx12(ThemePicker, { theme, onChange: (next) => void saveLayout({ theme: next }) })
       ] })
-    ] }) });
+    ] });
   }
   return /* @__PURE__ */ jsx12(
     MyAccountPanel,
@@ -1758,6 +1769,8 @@ function AccountTab() {
       onLanguageChange: async (next) => {
         setUser(await api.setLanguage(next));
       },
+      theme,
+      onThemeChange: (next) => saveLayout({ theme: next }),
       passwordMinLength: PASSWORD_MIN_LENGTH,
       onSaveProfile: async ({ email, first_name, last_name }) => {
         setUser(await api.updateMe({ email, first_name, last_name }));
@@ -1942,8 +1955,8 @@ function gettingStartedPlace(guide) {
 // src/templates/nsv-standard/Shell.tsx
 import { useEffect as useEffect11 } from "react";
 import { Outlet } from "react-router-dom";
-import { useStore as useStore2 } from "zustand";
-import { AppShell } from "nex-shared";
+import { useStore as useStore4 } from "zustand";
+import { AppShell, applyTheme } from "nex-shared";
 
 // src/templates/nsv-standard/PageErrorBoundary.tsx
 import { Component } from "react";
@@ -1984,7 +1997,7 @@ function PageErrorBoundary({ children }) {
 
 // src/templates/nsv-standard/Sidebar.tsx
 import { useLocation as useLocation2, useNavigate as useNavigate2 } from "react-router-dom";
-import { useStore } from "zustand";
+import { useStore as useStore2 } from "zustand";
 import { Brand as Brand2, NavIcon, NavItem, SectionDivider, Sidebar, UserCard, useShell } from "nex-shared";
 
 // src/frame/version.ts
@@ -2025,8 +2038,8 @@ function VisibleEntry({ entry, children }) {
 function NsvSidebar() {
   const t = useKitT();
   const { manifest, api, user, isAdmin, onLogout, frontendVersion, layout: store } = useFrame();
-  const layout = useStore(store, (s) => s.layout);
-  const saveLayout = useStore(store, (s) => s.save);
+  const layout = useStore2(store, (s) => s.layout);
+  const saveLayout = useStore2(store, (s) => s.save);
   const navigate = useNavigate2();
   const isActive = useIsActive();
   const backendVersion = useBackendVersion(api);
@@ -2091,7 +2104,8 @@ function NsvSidebar() {
 
 // src/templates/nsv-standard/Topbar.tsx
 import { useLocation as useLocation3 } from "react-router-dom";
-import { Header, ThemeToggle } from "nex-shared";
+import { Header, ThemePicker as ThemePicker2, ThemeToggle } from "nex-shared";
+import { useStore as useStore3 } from "zustand";
 import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
 function placeLabel(pathname, manifest) {
   const places = [
@@ -2109,9 +2123,11 @@ function labelAmong(pathname, places, fallback) {
 }
 function NsvTopbar() {
   const t = useKitT();
-  const { manifest } = useFrame();
+  const { manifest, layout: store } = useFrame();
   const { pathname } = useLocation3();
   const { isDark, toggleDark } = useTheme();
+  const theme = useStore3(store, (s) => s.layout?.theme ?? null);
+  const saveLayout = useStore3(store, (s) => s.save);
   return /* @__PURE__ */ jsx16(
     Header,
     {
@@ -2121,6 +2137,7 @@ function NsvTopbar() {
       ] }),
       right: /* @__PURE__ */ jsxs13("div", { className: "flex items-center gap-2", children: [
         guided(manifest) && /* @__PURE__ */ jsx16(GuideButton, {}),
+        /* @__PURE__ */ jsx16(ThemePicker2, { compact: true, theme, onChange: (next) => void saveLayout({ theme: next }) }),
         /* @__PURE__ */ jsx16(ThemeToggle, { theme: isDark ? "dark" : "light", onToggle: toggleDark })
       ] })
     }
@@ -2131,13 +2148,15 @@ function NsvTopbar() {
 import { jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
 function NsvShell() {
   const { user, layout, manifest } = useFrame();
-  const load = useStore2(layout, (s) => s.load);
-  const reset = useStore2(layout, (s) => s.reset);
+  const load = useStore4(layout, (s) => s.load);
+  const reset = useStore4(layout, (s) => s.reset);
+  const theme = useStore4(layout, (s) => s.layout?.theme ?? null);
   const userId = user?.id;
   useEffect11(() => {
     reset();
     if (userId) void load();
   }, [userId, load, reset]);
+  useEffect11(() => applyTheme(theme), [theme]);
   return /* @__PURE__ */ jsxs14(AppShell, { sidebar: /* @__PURE__ */ jsx17(NsvSidebar, {}), header: /* @__PURE__ */ jsx17(NsvTopbar, {}), topBanner: /* @__PURE__ */ jsx17(InstallationBand, {}), children: [
     /* @__PURE__ */ jsx17(PageErrorBoundary, { children: /* @__PURE__ */ jsx17(Outlet, {}) }),
     guided(manifest) && /* @__PURE__ */ jsx17(GuideLayer, {})
