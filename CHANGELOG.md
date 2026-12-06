@@ -11,6 +11,7 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 - `[oprava]` `[vzhľad]` nex-shared **v0.47.1** v šablóne aj v jej kostre: téma Živá nemýli farbou — vlastný odtieň má len
   názov, verzia a odkaz, ďaleko od farieb stavov; dátum, číslo, kód a nadpis vynikajú neutrálnou farbou; pásy stavov
   sú jemnejšie (DEV-643).
+- `[oprava]` Na telefóne horná lišta výber témy neukazuje — miesto patrí menu miesta; téma sa vyberá v Moje konto.
 
 ## v0.30.0
 - `[nové]` `[vzhľad]` **Téma farieb popri svetlom a tmavom režime** (DEV-642). Director 06.12.2026: „chcel by som mať aj

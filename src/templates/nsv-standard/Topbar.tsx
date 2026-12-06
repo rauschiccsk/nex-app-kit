@@ -54,7 +54,10 @@ export function NsvTopbar() {
           {guided(manifest) && <GuideButton />}
           {/* DEV-642 — the colour theme beside the light/dark switch (the Director: „aby okrem v Nastaveniach bolo
               možné vybrať theme aj vedľa režimu hore - miesto tam je“); the same choice as in Moje konto. */}
-          <ThemePicker compact theme={theme} onChange={(next) => void saveLayout({ theme: next })} />
+          {/* On a phone the top bar keeps its room for the name of the place; Moje konto has the choice too. */}
+          <span className="hidden sm:inline-flex">
+            <ThemePicker compact theme={theme} onChange={(next) => void saveLayout({ theme: next })} />
+          </span>
           <ThemeToggle theme={isDark ? "dark" : "light"} onToggle={toggleDark} />
         </div>
       }

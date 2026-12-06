@@ -200,6 +200,8 @@ describe("the colour theme", () => {
     const { header } = await frame();
     const picker = await within(header).findByRole("combobox", { name: "Téma" });
     expect(picker).toHaveValue("zakladna");
+    // On a phone the top bar keeps its room for the name of the place.
+    expect(picker.parentElement?.className).toBe("hidden sm:inline-flex");
     expect(document.documentElement.dataset.theme).toBe("zakladna");
 
     fireEvent.change(picker, { target: { value: "ziva" } });

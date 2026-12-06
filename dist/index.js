@@ -2137,7 +2137,7 @@ function NsvTopbar() {
       ] }),
       right: /* @__PURE__ */ jsxs13("div", { className: "flex items-center gap-2", children: [
         guided(manifest) && /* @__PURE__ */ jsx16(GuideButton, {}),
-        /* @__PURE__ */ jsx16(ThemePicker2, { compact: true, theme, onChange: (next) => void saveLayout({ theme: next }) }),
+        /* @__PURE__ */ jsx16("span", { className: "hidden sm:inline-flex", children: /* @__PURE__ */ jsx16(ThemePicker2, { compact: true, theme, onChange: (next) => void saveLayout({ theme: next }) }) }),
         /* @__PURE__ */ jsx16(ThemeToggle, { theme: isDark ? "dark" : "light", onToggle: toggleDark })
       ] })
     }
