@@ -18,5 +18,6 @@ class Limit:
 SIDEBAR_WIDTH = Limit(min=180, max=360, default=224)
 
 
-#: DEV-642 — what a colour theme's word looks like (``sede``, ``tlmene``, ``ostre``; the words ``zakladna`` and ``ziva`` kept before nex-shared v0.48.0 stay valid): the list of themes is nex-shared's.
+#: DEV-642 — what a colour theme's word looks like (``sede``, ``tlmene``, ``ostre``; the words ``zakladna`` and
+#: ``ziva`` kept before nex-shared v0.48.0 stay valid): the list of themes is nex-shared's.
 THEME_WORD = re.compile(r"[a-z][a-z0-9-]{0,31}")

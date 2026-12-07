@@ -7,6 +7,10 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.31.2
+- `[oprava]` Komentáre servera, ktoré v0.31.0 menovali nové mená tém, sa zmestia do dĺžky riadku — kontrola štýlu
+  servera v CI pri v0.31.0 a v0.31.1 zlyhala (2× E501). Správanie sa nemení; použi v0.31.2.
+
 ## v0.31.1
 - `[oprava]` `[vzhľad]` nex-shared **v0.48.1** v šablóne aj v jej kostre: téma Ostré nemýli farbou — kód je výrazná
   neutrálna farba (zelený sa čítal ako úspech), chyba čisto červená (koralová splývala s purpurovou verziou), tmavé pásy
