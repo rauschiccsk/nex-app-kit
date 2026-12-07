@@ -7,6 +7,11 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.31.1
+- `[oprava]` `[vzhľad]` nex-shared **v0.48.1** v šablóne aj v jej kostre: téma Ostré nemýli farbou — kód je výrazná
+  neutrálna farba (zelený sa čítal ako úspech), chyba čisto červená (koralová splývala s purpurovou verziou), tmavé pásy
+  stavov sú sýtejšie a varovanie vo svetlej podobe výraznejšie (DEV-657).
+
 ## v0.31.0
 - `[nové]` `[vzhľad]` nex-shared **v0.48.0** v šablóne aj v jej kostre: témy sa volajú **Šedé** (doterajšia Základná),
   **Tlmené** (doterajšia Živá) a pribudla **Ostré** — sýte farby ako v Claude Code, v tmavej podobe čierne plochy
