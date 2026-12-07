@@ -25,7 +25,7 @@ export function NsvShell() {
     if (userId) void load();
   }, [userId, load, reset]);
 
-  // DEV-642 — the person's colour theme on top of light and dark, kept with their layout; „Základná“ until it is read
+  // DEV-642 — the person's colour theme on top of light and dark, kept with their layout; „Šedé“ until it is read
   // and for whoever chose none.
   useEffect(() => applyTheme(theme), [theme]);
 

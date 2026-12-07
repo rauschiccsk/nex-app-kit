@@ -199,22 +199,33 @@ describe("the colour theme", () => {
     const { calls } = renderApp({ user: ADMIN });
     const { header } = await frame();
     const picker = await within(header).findByRole("combobox", { name: "Téma" });
-    expect(picker).toHaveValue("zakladna");
+    expect(picker).toHaveValue("sede");
     // On a phone the top bar keeps its room for the name of the place.
     expect(picker.parentElement?.className).toBe("hidden sm:inline-flex");
-    expect(document.documentElement.dataset.theme).toBe("zakladna");
+    expect(document.documentElement.dataset.theme).toBe("sede");
 
-    fireEvent.change(picker, { target: { value: "ziva" } });
+    fireEvent.change(picker, { target: { value: "ostre" } });
 
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ziva"));
-    expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ziva" } });
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ostre"));
+    expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ostre" } });
   });
 
   it("the person's theme comes with their layout, on every computer", async () => {
+    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "tlmene" } } });
+
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("tlmene"));
+    const { header } = await frame();
+    expect(within(header).getByRole("combobox", { name: "Téma" })).toHaveValue("tlmene");
+  });
+
+  // DEV-656 — the layout keeps the word of nex-shared v0.47 for whoever chose before the rename.
+  it("⚠️ a person who chose „Živá“ before the rename keeps its colours — as „Tlmené“", async () => {
     renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "ziva" } } });
 
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ziva"));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("tlmene"));
     const { header } = await frame();
-    expect(within(header).getByRole("combobox", { name: "Téma" })).toHaveValue("ziva");
+    const picker = within(header).getByRole("combobox", { name: "Téma" });
+    expect(picker).toHaveValue("tlmene");
+    expect(within(picker).getAllByRole("option").map((o) => o.textContent)).toEqual(["Šedé", "Tlmené", "Ostré"]);
   });
 });

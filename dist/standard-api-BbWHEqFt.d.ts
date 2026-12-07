@@ -444,7 +444,7 @@ interface LayoutLimit {
 interface UserLayout {
     sidebar_width: number | null;
     sidebar_collapsed: boolean;
-    /** DEV-642 — the person's colour theme (a word of nex-shared's `THEMES`); null: „Základná“. */
+    /** DEV-642 — the person's colour theme (a word of nex-shared's `THEMES`); null: „Šedé“ (until nex-shared v0.48.0 „Základná“). */
     theme: string | null;
     limits: {
         sidebar_width: LayoutLimit;

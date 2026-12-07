@@ -327,9 +327,9 @@ describe("Moje konto — the colour theme", () => {
     const main = document.querySelector("main") as HTMLElement;
     const picker = await within(main).findByRole("combobox", { name: "Téma" });
     expect(within(main).getByText("Farby aplikácie. Svetlý či tmavý režim prepína tlačidlo vpravo hore.")).toBeInTheDocument();
-    fireEvent.change(picker, { target: { value: "ziva" } });
+    fireEvent.change(picker, { target: { value: "ostre" } });
 
-    await waitFor(() => expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ziva" } }));
-    expect(document.documentElement.dataset.theme).toBe("ziva");
+    await waitFor(() => expect(calls).toContainEqual({ method: "PUT", path: "/user-layout", body: { theme: "ostre" } }));
+    expect(document.documentElement.dataset.theme).toBe("ostre");
   });
 });

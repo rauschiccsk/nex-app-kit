@@ -3,6 +3,8 @@
 // colours as they were) and „Živá“. The Director, 06.12.2026: „chcel by som mať aj v kokpite ale aj v našich aplikáciach
 // toršku živšie farby … nechcem zahodiť túto farebnú kombináciu čo máme, len by som chcel pridať ako ďaľšie nastavenie“.
 // The scaffold's pin is what an app founded or upgraded by the cockpit gets; the kit is tested with the same one.
+// DEV-656, DEV-657 (07.12.2026) — „Základná“ is „Šedé“, „Živá“ is „Tlmené“ and „Ostré“ joins them (nex-shared v0.48.0);
+// the Director: „názvy budú: "Šedé", "Tlmené", "Ostré"“.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as shared from "nex-shared";
@@ -13,16 +15,16 @@ const pin = (pkg: { dependencies?: Record<string, string>; devDependencies?: Rec
 const version = (spec: string) => /#v(\d+)\.(\d+)\.(\d+)$/.exec(spec)?.slice(1).map(Number) ?? [];
 
 describe("the colour themes reach every app", () => {
-  it("the scaffold pins nex-shared from v0.47.0 on, the same pin the kit is tested with", () => {
+  it("the scaffold pins nex-shared from v0.48.0 on, the same pin the kit is tested with", () => {
     const scaffold = pin(JSON.parse(read("../scaffold/nsv-standard/frontend/package.json")));
 
     expect(scaffold).toBe(pin(JSON.parse(read("../package.json"))));
     const [major = 0, minor = 0] = version(scaffold);
-    expect(major > 0 || minor >= 47).toBe(true);
+    expect(major > 0 || minor >= 48).toBe(true);
   });
 
   it("that nex-shared offers the themes, their choice and the colours of the text's roles", () => {
-    expect(shared.THEMES.map((t) => t.id)).toEqual(["zakladna", "ziva"]);
+    expect(shared.THEMES.map((t) => t.id)).toEqual(["sede", "tlmene", "ostre"]);
     expect(typeof shared.ThemePicker).toBe("function");
     expect(read("../node_modules/nex-shared/dist/tokens.css")).toContain("@utility text-role-time");
   });

@@ -109,7 +109,7 @@ class AgentBody(BaseModel):
 class LayoutBody(BaseModel):
     sidebar_width: int | None = None
     sidebar_collapsed: bool | None = None
-    #: DEV-642 — the person's colour theme; ``None`` returns to „Základná“.
+    #: DEV-642 — the person's colour theme; ``None`` returns to „Šedé“.
     theme: str | None = None
 
 
@@ -607,7 +607,7 @@ def build_router(kit: AppKit) -> APIRouter:
             row.sidebar_collapsed = body.sidebar_collapsed
         if "theme" in sent:
             # DEV-642 — the word is kept as sent; which themes exist is nex-shared's list (an unknown word reads as
-            # „Základná“ there), so a new theme needs no change here. Only a word that could be no theme is refused.
+            # „Šedé“ there), so a new theme needs no change here. Only a word that could be no theme is refused.
             if body.theme is not None and not THEME_WORD.fullmatch(body.theme):
                 raise invalid("kit.server.layoutTheme", "KIT-LAYOUT-THEME")
             row.theme = body.theme
