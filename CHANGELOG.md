@@ -7,6 +7,12 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.32.0
+- `[vzhľad]` **Témy sú Šedé a Ostré — Tlmené zaniká** (DEV-686). Šablóna a jej kostra (scaffold) pripínajú
+  nex-shared v0.51.0: ponuka témy má Šedé a Ostré; kto mal Tlmené (aj staré „ziva“), má Šedé. Director: „Nastavenie
+  Tlmené je zle čitateľné, prosím vyhodiť nevidím v tom zmysel. Zostane Šedé a Ostré“. Aplikácia, ktorá má vo vlastnom
+  kóde farby pre `data-theme="tlmene"`, ich pri povýšení môže zmazať.
+
 ## v0.31.2
 - `[oprava]` Komentáre servera, ktoré v0.31.0 menovali nové mená tém, sa zmestia do dĺžky riadku — kontrola štýlu
   servera v CI pri v0.31.0 a v0.31.1 zlyhala (2× E501). Správanie sa nemení; použi v0.31.2.

@@ -211,21 +211,22 @@ describe("the colour theme", () => {
   });
 
   it("the person's theme comes with their layout, on every computer", async () => {
-    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "tlmene" } } });
+    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "ostre" } } });
 
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("tlmene"));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("ostre"));
     const { header } = await frame();
-    expect(within(header).getByRole("combobox", { name: "Téma" })).toHaveValue("tlmene");
+    expect(within(header).getByRole("combobox", { name: "Téma" })).toHaveValue("ostre");
   });
 
-  // DEV-656 — the layout keeps the word of nex-shared v0.47 for whoever chose before the rename.
-  it("⚠️ a person who chose „Živá“ before the rename keeps its colours — as „Tlmené“", async () => {
-    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "ziva" } } });
+  // DEV-656 — the layout keeps the word an earlier nex-shared gave. DEV-686 — „Tlmené“ is gone (nex-shared v0.51.0):
+  // whoever chose it, or „Živá“ before the rename, has „Šedé“ — the Director: „Zostane Šedé a Ostré“.
+  it("⚠️ a person who chose „Tlmené“ has „Šedé“, and the choice is „Šedé“ and „Ostré“", async () => {
+    renderApp({ user: ADMIN, answers: { "GET /user-layout": { ...LAYOUT, theme: "tlmene" } } });
 
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("tlmene"));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("sede"));
     const { header } = await frame();
     const picker = within(header).getByRole("combobox", { name: "Téma" });
-    expect(picker).toHaveValue("tlmene");
-    expect(within(picker).getAllByRole("option").map((o) => o.textContent)).toEqual(["Šedé", "Tlmené", "Ostré"]);
+    expect(picker).toHaveValue("sede");
+    expect(within(picker).getAllByRole("option").map((o) => o.textContent)).toEqual(["Šedé", "Ostré"]);
   });
 });
