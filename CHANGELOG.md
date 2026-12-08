@@ -7,6 +7,10 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.32.1
+- `[oprava]` Verzia servera (`server/pyproject.toml`) nesie číslo verzie ako frontend — v0.32.0 ju nezvýšila a skúška
+  verzie v CI zlyhala. Správanie sa nemení; použi v0.32.1.
+
 ## v0.32.0
 - `[vzhľad]` **Témy sú Šedé a Ostré — Tlmené zaniká** (DEV-686). Šablóna a jej kostra (scaffold) pripínajú
   nex-shared v0.51.0: ponuka témy má Šedé a Ostré; kto mal Tlmené (aj staré „ziva“), má Šedé. Director: „Nastavenie
