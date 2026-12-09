@@ -23,6 +23,7 @@ import {
 } from "nex-shared";
 
 import { FrameContext, type Frame } from "./frame/FrameContext";
+import { dropOpener } from "./frame/opener";
 import { createLayoutStore } from "./frame/layoutStore";
 import { ChangePasswordScreen, ClosedScreen, LoadingScreen, LoginScreen, UnavailableScreen } from "./frame/screens";
 import { ThemeProvider } from "./frame/theme";
@@ -93,6 +94,8 @@ export function TemplateApp({ manifest, client, frontendVersion, overview, child
   // first version: the frame turns it on, no app has to (NEX Inbox did it itself, DEV-142). Only in a window NEX Manager
   // named (``nexlaunch_…``) — a tab and the Vizuál preview are never moved; an app's own call changes nothing more.
   useEffect(() => rememberLaunchWindow(), []);
+  // DEV-702: the window that opened the app (the cockpit's tab) is let go of as the app starts.
+  useEffect(() => dropOpener(), []);
   const [layout] = useState(() => createLayoutStore(api));
   const [session, setSession] = useState<Session>({ kind: "loading" });
 

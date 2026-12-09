@@ -10,6 +10,7 @@
   "kit.server.claudeTokenMissing": "The yearly Claude subscription code is not set. The administrator enters it at the customer in the cockpit and deploys the app again.",
   "kit.server.claudeTokenRejected": "Claude refused the yearly subscription code — it is invalid or revoked. The administrator enters a new one at the customer in the cockpit and deploys the app again.",
   "kit.server.claudeUnavailable": "Claude is not available right now. Try again in a moment.",
+  "kit.server.claudeRequestRefused": "Claude refused the app's request — it is an error of the app and trying again will not help. Report it to the administrator.",
   "kit.server.emailInvalid": "“{email}” is not a valid e-mail.",
   "kit.server.emailRequired": "E-mail is required.",
   "kit.server.field.firstName": "First name",
@@ -81,5 +82,6 @@
   "kit.server.guide.notGuiding": "This conversation with Sprievodca has ended.",
   "kit.server.guide.reason": "Choose why you are ending the guidance.",
   "kit.server.guide.event": "Sprievodca does not know this event.",
-  "kit.server.guide.preview": "In the preview, Sprievodca shows the catalog's first steps not yet done — in the app it composes them for your goal."
+  "kit.server.guide.preview": "In the preview, Sprievodca shows the catalog's first steps not yet done — in the app it composes them for your goal.",
+  "kit.server.conversationNotFound": "There is no such conversation — someone may have deleted it meanwhile."
 }

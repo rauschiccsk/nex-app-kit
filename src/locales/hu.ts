@@ -6,6 +6,16 @@ import type { KitMessageKey } from "./sk";
 
 export const kitHu: Record<KitMessageKey, Message> = {
   "kit.back.to": "Vissza ide: {screen}",
+  "kit.chat.mine": "Beszélgetéseim",
+  "kit.chat.new": "Új beszélgetés",
+  "kit.chat.empty": "Még nincs itt beszélgetés.",
+  "kit.chat.rename": "Beszélgetés átnevezése",
+  "kit.chat.renameLabel": "A beszélgetés új neve",
+  "kit.chat.save": "Mentés",
+  "kit.chat.cancel": "Mégse",
+  "kit.chat.delete": "Beszélgetés törlése",
+  "kit.chat.deleteConfirm": "Törli a(z) „{title}“ beszélgetést? A törölt beszélgetés nem állítható vissza.",
+  "kit.chat.deleteYes": "Törlés",
   "kit.error.reload": "Frissítés",
   "kit.error.text": "Ezt az oldalt nem sikerült megjeleníteni. Próbáld frissíteni; ha ismétlődik, szólj az alkalmazás rendszergazdájának.",
   "kit.error.title": "⚠️ Hiba történt az oldalon",

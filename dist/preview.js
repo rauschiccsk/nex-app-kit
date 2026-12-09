@@ -42,6 +42,7 @@ var en_default = {
   "kit.server.claudeTokenMissing": "The yearly Claude subscription code is not set. The administrator enters it at the customer in the cockpit and deploys the app again.",
   "kit.server.claudeTokenRejected": "Claude refused the yearly subscription code \u2014 it is invalid or revoked. The administrator enters a new one at the customer in the cockpit and deploys the app again.",
   "kit.server.claudeUnavailable": "Claude is not available right now. Try again in a moment.",
+  "kit.server.claudeRequestRefused": "Claude refused the app's request \u2014 it is an error of the app and trying again will not help. Report it to the administrator.",
   "kit.server.emailInvalid": "\u201C{email}\u201D is not a valid e-mail.",
   "kit.server.emailRequired": "E-mail is required.",
   "kit.server.field.firstName": "First name",
@@ -113,7 +114,8 @@ var en_default = {
   "kit.server.guide.notGuiding": "This conversation with Sprievodca has ended.",
   "kit.server.guide.reason": "Choose why you are ending the guidance.",
   "kit.server.guide.event": "Sprievodca does not know this event.",
-  "kit.server.guide.preview": "In the preview, Sprievodca shows the catalog's first steps not yet done \u2014 in the app it composes them for your goal."
+  "kit.server.guide.preview": "In the preview, Sprievodca shows the catalog's first steps not yet done \u2014 in the app it composes them for your goal.",
+  "kit.server.conversationNotFound": "There is no such conversation \u2014 someone may have deleted it meanwhile."
 };
 
 // server/src/nex_app_kit/locales/hu.json
@@ -129,6 +131,7 @@ var hu_default = {
   "kit.server.claudeTokenMissing": "A Claude-el\u0151fizet\xE9s \xE9ves k\xF3dja nincs megadva. A rendszergazda a vez\xE9rl\u0151pulton az \xFCgyf\xE9ln\xE9l adja meg, majd \xFAjra telep\xEDti az alkalmaz\xE1st.",
   "kit.server.claudeTokenRejected": "A Claude elutas\xEDtotta az el\u0151fizet\xE9s \xE9ves k\xF3dj\xE1t \u2014 \xE9rv\xE9nytelen vagy visszavont\xE1k. A rendszergazda a vez\xE9rl\u0151pulton az \xFCgyf\xE9ln\xE9l ad meg \xFAjat, majd \xFAjra telep\xEDti az alkalmaz\xE1st.",
   "kit.server.claudeUnavailable": "A Claude most nem \xE9rhet\u0151 el. Pr\xF3b\xE1lja \xFAjra egy kis id\u0151 m\xFAlva.",
+  "kit.server.claudeRequestRefused": "A Claude elutas\xEDtotta az alkalmaz\xE1s k\xE9r\xE9s\xE9t \u2014 ez az alkalmaz\xE1s hib\xE1ja, az ism\xE9tl\xE9s nem seg\xEDt. Jelentse a rendszergazd\xE1nak.",
   "kit.server.emailInvalid": "\u201E{email}\u201C nem \xE9rv\xE9nyes e-mail-c\xEDm.",
   "kit.server.emailRequired": "Az e-mail-c\xEDm megad\xE1sa k\xF6telez\u0151.",
   "kit.server.field.firstName": "Keresztn\xE9v",
@@ -200,7 +203,8 @@ var hu_default = {
   "kit.server.guide.notGuiding": "Ez a besz\xE9lget\xE9s a Kalauzzal m\xE1r v\xE9get \xE9rt.",
   "kit.server.guide.reason": "V\xE1lassza ki, mi\xE9rt fejezi be a vezet\xE9st.",
   "kit.server.guide.event": "A Kalauz nem ismeri ezt az esem\xE9nyt.",
-  "kit.server.guide.preview": "Az el\u0151n\xE9zetben a Kalauz a katal\xF3gus els\u0151, m\xE9g el nem v\xE9gzett l\xE9p\xE9seit mutatja \u2014 az alkalmaz\xE1sban a c\xE9lj\xE1hoz igaz\xEDtja \u0151ket."
+  "kit.server.guide.preview": "Az el\u0151n\xE9zetben a Kalauz a katal\xF3gus els\u0151, m\xE9g el nem v\xE9gzett l\xE9p\xE9seit mutatja \u2014 az alkalmaz\xE1sban a c\xE9lj\xE1hoz igaz\xEDtja \u0151ket.",
+  "kit.server.conversationNotFound": "Nincs ilyen besz\xE9lget\xE9s \u2014 tal\xE1n valaki k\xF6zben t\xF6r\xF6lte."
 };
 
 // server/src/nex_app_kit/locales/sk.json
@@ -216,6 +220,7 @@ var sk_default = {
   "kit.server.claudeTokenMissing": "Ro\u010Dn\xFD k\xF3d predplatn\xE9ho Claude nie je zadan\xFD. Spr\xE1vca ho zad\xE1 pri z\xE1kazn\xEDkovi v kokpite a aplik\xE1ciu nasad\xED znova.",
   "kit.server.claudeTokenRejected": "Claude odmietol ro\u010Dn\xFD k\xF3d predplatn\xE9ho \u2014 je neplatn\xFD alebo zru\u0161en\xFD. Spr\xE1vca zad\xE1 nov\xFD pri z\xE1kazn\xEDkovi v kokpite a aplik\xE1ciu nasad\xED znova.",
   "kit.server.claudeUnavailable": "Claude teraz nie je dostupn\xFD. Sk\xFAste to znova o chv\xED\u013Eu.",
+  "kit.server.claudeRequestRefused": "Claude odmietol po\u017Eiadavku aplik\xE1cie \u2014 je to chyba aplik\xE1cie a opakovanie nepom\xF4\u017Ee. Nahl\xE1ste ju spr\xE1vcovi.",
   "kit.server.emailInvalid": "\u201E{email}\u201C nie je platn\xFD e-mail.",
   "kit.server.emailRequired": "E-mail je povinn\xFD.",
   "kit.server.field.firstName": "Meno",
@@ -287,7 +292,8 @@ var sk_default = {
   "kit.server.guide.notGuiding": "Tento rozhovor so Sprievodcom u\u017E skon\u010Dil.",
   "kit.server.guide.reason": "Vyberte, pre\u010Do vedenie kon\u010D\xEDte.",
   "kit.server.guide.event": "Sprievodca t\xFAto udalos\u0165 nepozn\xE1.",
-  "kit.server.guide.preview": "V n\xE1h\u013Eade Sprievodca ukazuje prv\xE9 kroky katal\xF3gu, ktor\xE9 e\u0161te nie s\xFA hotov\xE9 \u2014 v aplik\xE1cii ich posklad\xE1 pod\u013Ea v\xE1\u0161ho cie\u013Ea."
+  "kit.server.guide.preview": "V n\xE1h\u013Eade Sprievodca ukazuje prv\xE9 kroky katal\xF3gu, ktor\xE9 e\u0161te nie s\xFA hotov\xE9 \u2014 v aplik\xE1cii ich posklad\xE1 pod\u013Ea v\xE1\u0161ho cie\u013Ea.",
+  "kit.server.conversationNotFound": "Tak\xFD rozhovor nie je \u2014 mo\u017Eno ho niekto medzit\xFDm zmazal."
 };
 
 // src/preview.ts

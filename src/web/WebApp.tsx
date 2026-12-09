@@ -23,6 +23,7 @@ import {
   type ApiClient,
 } from "nex-shared";
 
+import { dropOpener } from "../frame/opener";
 import { errorText } from "../frame/people";
 import { mergeMessages, useKitT } from "../i18n";
 import type { AppManifest, NavEntry } from "../manifest";
@@ -71,6 +72,8 @@ function defaultClient(): ApiClient {
 export function WebApp({ manifest, client, home, children }: WebAppProps) {
   const api = useMemo(() => createStandardApi(client ?? defaultClient()), [client]);
   const messages = useMemo(() => mergeMessages(manifest.messages), [manifest]);
+  // DEV-702: the window that opened the web (the cockpit's tab) is let go of as it starts.
+  useEffect(() => dropOpener(), []);
   // DEV-525 — where a walk of screens starts (KitPage's way back): the same list on every render, or the back link
   // would note the visit again and again.
   const walkStarts = useMemo(() => webPlaces(manifest).map((place) => place.path), [manifest]);

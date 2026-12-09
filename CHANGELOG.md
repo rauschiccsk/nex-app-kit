@@ -7,6 +7,23 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.33.0
+- `[nové]` **Rozhovor s agentom — premenovať a zmazať všade** (DEV-698). Director pri NEX Finance: „…nedá sa
+  premenovať alebo zrušiť rozhovor. Chcel by som, aby sme to urobili tak, že všade kde bude rozhovor tieto funkcie budú
+  automaticky pridané.“ Frontend: `ConversationList` (Moje rozhovory, Nový rozhovor, ceruzka premenuje, kôš sa ešte raz
+  opýta a zmaže) a `ChatMessage` (správa človeka a agenta). Server: `conversation_routes(kit, Model, owner="user_id")`
+  dá `PATCH /{id}` s novým názvom a `DELETE /{id}` nad vlastným modelom rozhovorov aplikácie — len pre toho, komu
+  rozhovor patrí; cudzí aj neexistujúci rozhovor je 404. Texty po slovensky, maďarsky a anglicky.
+- `[vzhľad]` **Správa v rozhovore nemá farbu tlačidla** (DEV-700). Šablóna a jej kostra pripínajú nex-shared v0.52.0
+  s farbami správ rozhovoru; `ChatMessage` ich používa. Director: „Prompt ktorý som zadal má takú istú farbu ako
+  tlačidlo, je to mätúce.“
+- `[oprava]` **Odmietnutá požiadavka na Claude sa nevydáva za výpadok** (DEV-697). Schému odpovede, ktorú API Claude
+  odmietne (400 — napríklad `oneOf` na vrchu), `ask` zastaví ešte pred volaním s menom chyby; odpoveď 400 má vlastný
+  kód `request_refused` a hlášku „Claude odmietol požiadavku aplikácie — je to chyba aplikácie a opakovanie nepomôže.“
+  namiesto „Claude teraz nie je dostupný“. Každý neúspešný ťah zapíše `logger.warning` s kódom a dôvodom.
+- `[oprava]` **Aplikácia sa otvára v jednej svojej karte** (DEV-702). Rám (`TemplateApp`, `WebApp`) pustí odkaz na
+  okno, ktoré ju otvorilo (`window.opener`) — ďalší klik v kokpite tak nájde tú istú kartu aplikácie, nie novú.
+
 ## v0.32.1
 - `[oprava]` Verzia servera (`server/pyproject.toml`) nesie číslo verzie ako frontend — v0.32.0 ju nezvýšila a skúška
   verzie v CI zlyhala. Správanie sa nemení; použi v0.32.1.

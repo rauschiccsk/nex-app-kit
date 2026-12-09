@@ -10,6 +10,7 @@
   "kit.server.claudeTokenMissing": "A Claude-előfizetés éves kódja nincs megadva. A rendszergazda a vezérlőpulton az ügyfélnél adja meg, majd újra telepíti az alkalmazást.",
   "kit.server.claudeTokenRejected": "A Claude elutasította az előfizetés éves kódját — érvénytelen vagy visszavonták. A rendszergazda a vezérlőpulton az ügyfélnél ad meg újat, majd újra telepíti az alkalmazást.",
   "kit.server.claudeUnavailable": "A Claude most nem érhető el. Próbálja újra egy kis idő múlva.",
+  "kit.server.claudeRequestRefused": "A Claude elutasította az alkalmazás kérését — ez az alkalmazás hibája, az ismétlés nem segít. Jelentse a rendszergazdának.",
   "kit.server.emailInvalid": "„{email}“ nem érvényes e-mail-cím.",
   "kit.server.emailRequired": "Az e-mail-cím megadása kötelező.",
   "kit.server.field.firstName": "Keresztnév",
@@ -81,5 +82,6 @@
   "kit.server.guide.notGuiding": "Ez a beszélgetés a Kalauzzal már véget ért.",
   "kit.server.guide.reason": "Válassza ki, miért fejezi be a vezetést.",
   "kit.server.guide.event": "A Kalauz nem ismeri ezt az eseményt.",
-  "kit.server.guide.preview": "Az előnézetben a Kalauz a katalógus első, még el nem végzett lépéseit mutatja — az alkalmazásban a céljához igazítja őket."
+  "kit.server.guide.preview": "Az előnézetben a Kalauz a katalógus első, még el nem végzett lépéseit mutatja — az alkalmazásban a céljához igazítja őket.",
+  "kit.server.conversationNotFound": "Nincs ilyen beszélgetés — talán valaki közben törölte."
 }

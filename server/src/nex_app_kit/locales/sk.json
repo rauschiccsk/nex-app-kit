@@ -10,6 +10,7 @@
   "kit.server.claudeTokenMissing": "Ročný kód predplatného Claude nie je zadaný. Správca ho zadá pri zákazníkovi v kokpite a aplikáciu nasadí znova.",
   "kit.server.claudeTokenRejected": "Claude odmietol ročný kód predplatného — je neplatný alebo zrušený. Správca zadá nový pri zákazníkovi v kokpite a aplikáciu nasadí znova.",
   "kit.server.claudeUnavailable": "Claude teraz nie je dostupný. Skúste to znova o chvíľu.",
+  "kit.server.claudeRequestRefused": "Claude odmietol požiadavku aplikácie — je to chyba aplikácie a opakovanie nepomôže. Nahláste ju správcovi.",
   "kit.server.emailInvalid": "„{email}“ nie je platný e-mail.",
   "kit.server.emailRequired": "E-mail je povinný.",
   "kit.server.field.firstName": "Meno",
@@ -81,5 +82,6 @@
   "kit.server.guide.notGuiding": "Tento rozhovor so Sprievodcom už skončil.",
   "kit.server.guide.reason": "Vyberte, prečo vedenie končíte.",
   "kit.server.guide.event": "Sprievodca túto udalosť nepozná.",
-  "kit.server.guide.preview": "V náhľade Sprievodca ukazuje prvé kroky katalógu, ktoré ešte nie sú hotové — v aplikácii ich poskladá podľa vášho cieľa."
+  "kit.server.guide.preview": "V náhľade Sprievodca ukazuje prvé kroky katalógu, ktoré ešte nie sú hotové — v aplikácii ich poskladá podľa vášho cieľa.",
+  "kit.server.conversationNotFound": "Taký rozhovor nie je — možno ho niekto medzitým zmazal."
 }

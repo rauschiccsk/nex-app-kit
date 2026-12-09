@@ -3,6 +3,16 @@ import type { Message } from "nex-shared";
 
 export const kitSk = {
   "kit.back.to": "Späť na: {screen}",
+  "kit.chat.mine": "Moje rozhovory",
+  "kit.chat.new": "Nový rozhovor",
+  "kit.chat.empty": "Zatiaľ tu nie je žiadny rozhovor.",
+  "kit.chat.rename": "Premenovať rozhovor",
+  "kit.chat.renameLabel": "Nový názov rozhovoru",
+  "kit.chat.save": "Uložiť",
+  "kit.chat.cancel": "Zrušiť",
+  "kit.chat.delete": "Zmazať rozhovor",
+  "kit.chat.deleteConfirm": "Zmazať rozhovor „{title}“? Zmazaný rozhovor sa nedá vrátiť.",
+  "kit.chat.deleteYes": "Zmazať",
   "kit.error.reload": "Obnoviť",
   "kit.error.text": "Túto stránku sa nepodarilo zobraziť. Skús ju obnoviť; ak sa to opakuje, povedz o tom správcovi aplikácie.",
   "kit.error.title": "⚠️ Stránka narazila na chybu",

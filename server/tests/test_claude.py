@@ -201,3 +201,62 @@ def test_a_family_claude_code_does_not_know_fails_aloud_never_a_quiet_substitute
         "Nástroj Claude Code v aplikácii nepozná model Claude Fable. "
         "Zvoľte v Nastaveniach iný model alebo aplikáciu aktualizujte."
     )
+
+
+# ── DEV-697: a schema Claude's API refuses, a refused request, and why it failed ──────────────────────────────────────
+# 09.12.2026 NEX Finance 0.2.0 sent its answer schema with „oneOf“ at the top; Claude's API refused it („400
+# tools.1.custom.input_schema: input_schema does not support oneOf, allOf, or anyOf at the top level“), the person read
+# „Claude teraz nie je dostupný. Skúste to znova o chvíľu.“ and the reason was written nowhere.
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"oneOf": [{"type": "object"}, {"type": "object"}]},
+        {"type": "object", "anyOf": [{"required": ["a"]}, {"required": ["b"]}]},
+        {"type": "object", "allOf": [{"required": ["a"]}]},
+        {"$defs": {}, "properties": {"a": {"type": "string"}}},
+        {"type": "array", "items": {"type": "string"}},
+    ],
+)
+def test_a_schema_claude_s_api_refuses_is_a_programming_error_before_any_call(fake, schema):
+    given = fake(OK)
+
+    with pytest.raises(ValueError, match="schéma|schema"):
+        claude.ask("x", schema=schema)
+
+    assert given == {}, "nothing ran"
+
+
+def test_a_schema_with_an_object_at_the_top_goes_through(fake):
+    fake(OK)
+
+    claude.ask("x", schema={"type": "object", "properties": {"kind": {"enum": ["a", "b"]}}, "required": ["kind"]})
+
+
+@pytest.mark.parametrize(
+    ("status", "text"),
+    [
+        (400, "API Error: 400 tools.1.custom.input_schema.type: Field required"),
+        (None, "API Error: 400 tools.1.custom.input_schema: input_schema does not support oneOf at the top level"),
+    ],
+)
+def test_a_request_claude_refuses_is_the_app_s_error_not_unavailable(fake, status, text):
+    fake({**REJECTED, "api_error_status": status, "result": text}, exit_code=1)
+
+    with pytest.raises(claude.ClaudeFailure) as failure:
+        claude.ask("x")
+
+    assert failure.value.code == claude.REQUEST_REFUSED
+    assert failure.value.key == "kit.server.claudeRequestRefused"
+
+
+def test_why_a_turn_failed_is_written_to_the_log(fake, caplog):
+    fake({**REJECTED, "api_error_status": 500, "result": "API Error: 500 Overloaded"}, exit_code=1)
+
+    with caplog.at_level("WARNING", logger="nex_app_kit.claude"), pytest.raises(claude.ClaudeFailure):
+        claude.ask("x", family="sonnet")
+
+    [record] = [r for r in caplog.records if r.name == "nex_app_kit.claude"]
+    assert "unavailable" in record.getMessage() and "API Error: 500 Overloaded" in record.getMessage()
+    assert "the-yearly-code" not in record.getMessage()

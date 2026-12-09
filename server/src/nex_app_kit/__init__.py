@@ -1,6 +1,7 @@
 """nex-app-kit — the server of the ICC app template (DEV-250, DEV-252). See ``kit.py`` for how an app mounts it."""
 
 from .background import BackgroundWork, BackgroundWorkState
+from .conversations import conversation_routes
 from .errors import KitError, request_language
 from .i18n import load_server_messages, tr
 from .kit import ADMIN_USERNAME, AgentChoice, AppKit
@@ -38,6 +39,7 @@ __all__ = [
     "SettingDefinition",
     "SystemSettings",
     "User",
+    "conversation_routes",
     "load_manifest",
     "load_server_messages",
     "manifest_from_data",

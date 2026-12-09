@@ -234,6 +234,15 @@ function useFrame() {
   return frame;
 }
 
+// src/frame/opener.ts
+function dropOpener(win = window) {
+  if (!win.opener) return;
+  try {
+    win.opener = null;
+  } catch {
+  }
+}
+
 // src/frame/layoutStore.ts
 import { createStore } from "zustand/vanilla";
 function createLayoutStore(api) {
@@ -272,6 +281,16 @@ import { createTranslator as createTranslator2, useLanguage, useT } from "nex-sh
 // src/locales/en.ts
 var kitEn = {
   "kit.back.to": "Back to: {screen}",
+  "kit.chat.mine": "My conversations",
+  "kit.chat.new": "New conversation",
+  "kit.chat.empty": "There is no conversation here yet.",
+  "kit.chat.rename": "Rename the conversation",
+  "kit.chat.renameLabel": "New name of the conversation",
+  "kit.chat.save": "Save",
+  "kit.chat.cancel": "Cancel",
+  "kit.chat.delete": "Delete the conversation",
+  "kit.chat.deleteConfirm": "Delete the conversation \u201E{title}\u201C? A deleted conversation cannot be brought back.",
+  "kit.chat.deleteYes": "Delete",
   "kit.error.reload": "Reload",
   "kit.error.text": "This page could not be shown. Try reloading it; if it happens again, tell the app's administrator.",
   "kit.error.title": "\u26A0\uFE0F The page ran into an error",
@@ -424,6 +443,16 @@ var kitEn = {
 // src/locales/hu.ts
 var kitHu = {
   "kit.back.to": "Vissza ide: {screen}",
+  "kit.chat.mine": "Besz\xE9lget\xE9seim",
+  "kit.chat.new": "\xDAj besz\xE9lget\xE9s",
+  "kit.chat.empty": "M\xE9g nincs itt besz\xE9lget\xE9s.",
+  "kit.chat.rename": "Besz\xE9lget\xE9s \xE1tnevez\xE9se",
+  "kit.chat.renameLabel": "A besz\xE9lget\xE9s \xFAj neve",
+  "kit.chat.save": "Ment\xE9s",
+  "kit.chat.cancel": "M\xE9gse",
+  "kit.chat.delete": "Besz\xE9lget\xE9s t\xF6rl\xE9se",
+  "kit.chat.deleteConfirm": "T\xF6rli a(z) \u201E{title}\u201C besz\xE9lget\xE9st? A t\xF6r\xF6lt besz\xE9lget\xE9s nem \xE1ll\xEDthat\xF3 vissza.",
+  "kit.chat.deleteYes": "T\xF6rl\xE9s",
   "kit.error.reload": "Friss\xEDt\xE9s",
   "kit.error.text": "Ezt az oldalt nem siker\xFClt megjelen\xEDteni. Pr\xF3b\xE1ld friss\xEDteni; ha ism\xE9tl\u0151dik, sz\xF3lj az alkalmaz\xE1s rendszergazd\xE1j\xE1nak.",
   "kit.error.title": "\u26A0\uFE0F Hiba t\xF6rt\xE9nt az oldalon",
@@ -576,6 +605,16 @@ var kitHu = {
 // src/locales/sk.ts
 var kitSk = {
   "kit.back.to": "Sp\xE4\u0165 na: {screen}",
+  "kit.chat.mine": "Moje rozhovory",
+  "kit.chat.new": "Nov\xFD rozhovor",
+  "kit.chat.empty": "Zatia\u013E tu nie je \u017Eiadny rozhovor.",
+  "kit.chat.rename": "Premenova\u0165 rozhovor",
+  "kit.chat.renameLabel": "Nov\xFD n\xE1zov rozhovoru",
+  "kit.chat.save": "Ulo\u017Ei\u0165",
+  "kit.chat.cancel": "Zru\u0161i\u0165",
+  "kit.chat.delete": "Zmaza\u0165 rozhovor",
+  "kit.chat.deleteConfirm": "Zmaza\u0165 rozhovor \u201E{title}\u201C? Zmazan\xFD rozhovor sa ned\xE1 vr\xE1ti\u0165.",
+  "kit.chat.deleteYes": "Zmaza\u0165",
   "kit.error.reload": "Obnovi\u0165",
   "kit.error.text": "T\xFAto str\xE1nku sa nepodarilo zobrazi\u0165. Sk\xFAs ju obnovi\u0165; ak sa to opakuje, povedz o tom spr\xE1vcovi aplik\xE1cie.",
   "kit.error.title": "\u26A0\uFE0F Str\xE1nka narazila na chybu",
@@ -2235,6 +2274,7 @@ function TemplateApp({ manifest, client, frontendVersion, overview, children }) 
   const installation = useInstallation(api);
   useInstallationWindow(manifest.name, installation);
   useEffect12(() => rememberLaunchWindow(), []);
+  useEffect12(() => dropOpener(), []);
   const [layout] = useState12(() => createLayoutStore(api));
   const [session, setSession] = useState12({ kind: "loading" });
   const ask = useCallback5(() => {
@@ -2359,6 +2399,7 @@ function defaultClient() {
 function WebApp({ manifest, client, home, children }) {
   const api = useMemo7(() => createStandardApi(client ?? defaultClient()), [client]);
   const messages = useMemo7(() => mergeMessages(manifest.messages), [manifest]);
+  useEffect13(() => dropOpener(), []);
   const walkStarts = useMemo7(() => webPlaces(manifest).map((place) => place.path), [manifest]);
   const [account, setAccount] = useState13(void 0);
   useEffect13(() => {
@@ -2566,9 +2607,139 @@ function KitPage({ title, crumb, subtitle, actions, width, children }) {
   ] });
 }
 
-// src/screens/BackgroundWork.tsx
-import { useEffect as useEffect15, useRef as useRef2, useState as useState14 } from "react";
+// src/screens/Conversations.tsx
+import { useState as useState14 } from "react";
+import { Button as Button6, RowDeleteButton, RowEditButton } from "nex-shared";
 import { jsx as jsx22, jsxs as jsxs18 } from "react/jsx-runtime";
+function ConversationList({ items, activeId, onOpen, onNew, onRename, onDelete }) {
+  const t = useKitT();
+  const [renaming, setRenaming] = useState14(null);
+  const [name, setName] = useState14("");
+  const [deleting, setDeleting] = useState14(null);
+  const [busy, setBusy] = useState14(false);
+  const rename = async (event) => {
+    event.preventDefault();
+    if (renaming === null || !name.trim()) return;
+    setBusy(true);
+    try {
+      await onRename(renaming, name.trim());
+      setRenaming(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    if (!deleting) return;
+    setBusy(true);
+    try {
+      await onDelete(deleting.id);
+      setDeleting(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return /* @__PURE__ */ jsxs18(
+    "section",
+    {
+      "aria-label": t("kit.chat.mine"),
+      className: "flex flex-col gap-2 rounded-lg border border-[var(--color-border-default)] bg-[var(--color-surface)] p-2",
+      children: [
+        /* @__PURE__ */ jsxs18("div", { className: "flex items-center justify-between gap-2 px-1", children: [
+          /* @__PURE__ */ jsx22("h2", { className: "text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]", children: t("kit.chat.mine") }),
+          /* @__PURE__ */ jsx22(Button6, { size: "sm", onClick: onNew, children: t("kit.chat.new") })
+        ] }),
+        items.length === 0 && /* @__PURE__ */ jsx22("p", { className: "px-1 text-sm text-[var(--color-text-muted)]", children: t("kit.chat.empty") }),
+        /* @__PURE__ */ jsx22("ul", { className: "flex flex-col gap-1", children: items.map((item) => {
+          const active = item.id === activeId;
+          if (renaming === item.id) {
+            return /* @__PURE__ */ jsx22("li", { children: /* @__PURE__ */ jsxs18("form", { onSubmit: (e) => void rename(e), className: "flex flex-col gap-1 rounded-md p-1", children: [
+              /* @__PURE__ */ jsx22(
+                "input",
+                {
+                  "aria-label": t("kit.chat.renameLabel"),
+                  value: name,
+                  onChange: (e) => setName(e.target.value),
+                  maxLength: 120,
+                  autoFocus: true,
+                  className: "rounded-md border border-[var(--color-border-default)] bg-[var(--color-canvas)] px-2 py-1 text-sm text-[var(--color-text-primary)]"
+                }
+              ),
+              /* @__PURE__ */ jsxs18("div", { className: "flex gap-2", children: [
+                /* @__PURE__ */ jsx22(Button6, { size: "sm", type: "submit", disabled: busy || !name.trim(), children: t("kit.chat.save") }),
+                /* @__PURE__ */ jsx22(Button6, { size: "sm", variant: "ghost", type: "button", onClick: () => setRenaming(null), children: t("kit.chat.cancel") })
+              ] })
+            ] }) }, item.id);
+          }
+          return /* @__PURE__ */ jsxs18(
+            "li",
+            {
+              className: `flex items-start gap-2 rounded-md px-2 py-1.5 ${active ? "bg-[var(--color-surface-active)] ring-1 ring-[var(--color-accent-primary)]" : "hover:bg-[var(--color-surface-hover)]"}`,
+              children: [
+                /* @__PURE__ */ jsxs18(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-current": active ? "true" : void 0,
+                    onClick: () => onOpen(item.id),
+                    className: "flex min-w-0 flex-1 flex-col text-left",
+                    children: [
+                      /* @__PURE__ */ jsx22("span", { className: "truncate text-sm font-medium text-[var(--color-text-primary)]", children: item.title }),
+                      item.when && /* @__PURE__ */ jsx22("span", { className: "text-xs text-[var(--color-text-muted)]", children: item.when })
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsx22(
+                  RowEditButton,
+                  {
+                    label: t("kit.chat.rename"),
+                    disabled: busy,
+                    onClick: () => {
+                      setDeleting(null);
+                      setName(item.title);
+                      setRenaming(item.id);
+                    }
+                  }
+                ),
+                /* @__PURE__ */ jsx22(RowDeleteButton, { label: t("kit.chat.delete"), disabled: busy, onClick: () => setDeleting(item) })
+              ]
+            },
+            item.id
+          );
+        }) }),
+        deleting && /* @__PURE__ */ jsxs18(
+          "div",
+          {
+            role: "alertdialog",
+            "aria-label": t("kit.chat.delete"),
+            className: "flex flex-col gap-2 rounded-md border border-[var(--color-state-error-fg)]/40 bg-[var(--color-state-error-bg)] p-2",
+            children: [
+              /* @__PURE__ */ jsx22("p", { className: "text-sm text-[var(--color-state-error-fg)]", children: t("kit.chat.deleteConfirm", { title: deleting.title }) }),
+              /* @__PURE__ */ jsxs18("div", { className: "flex gap-2", children: [
+                /* @__PURE__ */ jsx22(Button6, { size: "sm", variant: "danger", disabled: busy, onClick: () => void remove(), children: t("kit.chat.deleteYes") }),
+                /* @__PURE__ */ jsx22(Button6, { size: "sm", variant: "ghost", onClick: () => setDeleting(null), children: t("kit.chat.cancel") })
+              ] })
+            ]
+          }
+        )
+      ]
+    }
+  );
+}
+function ChatMessage({ author, children }) {
+  const own = author === "person";
+  return /* @__PURE__ */ jsx22(
+    "div",
+    {
+      "data-author": author,
+      className: `max-w-3xl whitespace-pre-wrap rounded-lg border px-3 py-2 text-sm ${own ? "ml-auto border-[var(--color-chat-own-border)] bg-[var(--color-chat-own-bg)] text-[var(--color-chat-own-fg)]" : "border-[var(--color-chat-agent-border)] bg-[var(--color-chat-agent-bg)] text-[var(--color-chat-agent-fg)]"}`,
+      children
+    }
+  );
+}
+
+// src/screens/BackgroundWork.tsx
+import { useEffect as useEffect15, useRef as useRef2, useState as useState15 } from "react";
+import { jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
 var BACKGROUND_WORK_STATES = ["queued", "running", "paused", "failed", "done"];
 var BACKGROUND_WORK_FIELDS = [
   "kind",
@@ -2597,7 +2768,7 @@ function duration(seconds, t, round) {
   return rest === 0 ? t("kit.work.hours", { hours }) : t("kit.work.hoursMinutes", { hours, minutes: rest });
 }
 function useNow(moving) {
-  const [now, setNow] = useState14(() => Date.now());
+  const [now, setNow] = useState15(() => Date.now());
   useEffect15(() => {
     if (!moving) return;
     setNow(Date.now());
@@ -2633,7 +2804,7 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
   }
   if (spent) facts.push(`${t("kit.work.spent")} ${spent}`);
   const share = total !== null && total > 0 && done !== null ? Math.min(100, done / total * 100) : null;
-  return /* @__PURE__ */ jsxs18(
+  return /* @__PURE__ */ jsxs19(
     "section",
     {
       role: "status",
@@ -2641,8 +2812,8 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
       "aria-label": label,
       className: "rounded-md border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] p-3",
       children: [
-        /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center gap-2", children: [
-          active ? /* @__PURE__ */ jsx22(
+        /* @__PURE__ */ jsxs19("div", { className: "flex flex-wrap items-center gap-2", children: [
+          active ? /* @__PURE__ */ jsx23(
             "span",
             {
               "data-testid": "background-work-running",
@@ -2650,11 +2821,11 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
               className: "inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border-default)] border-t-[var(--color-accent-primary)]"
             }
           ) : null,
-          /* @__PURE__ */ jsx22("span", { className: "font-medium text-[var(--color-text-primary)]", children: label }),
-          /* @__PURE__ */ jsx22("span", { className: `rounded px-2 py-0.5 text-xs font-medium ${TONE[work.state]}`, children: t(`kit.work.state.${work.state}`) }),
-          actions ? /* @__PURE__ */ jsx22("span", { className: "ml-auto flex items-center gap-2", children: actions }) : null
+          /* @__PURE__ */ jsx23("span", { className: "font-medium text-[var(--color-text-primary)]", children: label }),
+          /* @__PURE__ */ jsx23("span", { className: `rounded px-2 py-0.5 text-xs font-medium ${TONE[work.state]}`, children: t(`kit.work.state.${work.state}`) }),
+          actions ? /* @__PURE__ */ jsx23("span", { className: "ml-auto flex items-center gap-2", children: actions }) : null
         ] }),
-        work.state !== "queued" && (share !== null || work.state === "running") ? /* @__PURE__ */ jsx22(
+        work.state !== "queued" && (share !== null || work.state === "running") ? /* @__PURE__ */ jsx23(
           "div",
           {
             role: "progressbar",
@@ -2663,7 +2834,7 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
             "aria-valuemax": share !== null ? total ?? void 0 : void 0,
             "aria-valuenow": share !== null ? done ?? void 0 : void 0,
             className: "mt-2 h-1.5 w-full overflow-hidden rounded bg-[var(--color-state-muted-bg)]",
-            children: /* @__PURE__ */ jsx22(
+            children: /* @__PURE__ */ jsx23(
               "div",
               {
                 className: `h-full rounded ${share === null ? "w-1/3 animate-pulse" : ""} ${work.state === "failed" ? "bg-[var(--color-status-error)]" : "bg-[var(--color-accent-primary)]"}`,
@@ -2672,9 +2843,9 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
             )
           }
         ) : null,
-        facts.length > 0 ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-secondary)]", children: facts.join(" \xB7 ") }) : null,
-        work.state === "failed" && reason ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-error)]", children: reason }) : null,
-        (work.state === "done" || work.state === "failed") && next ? /* @__PURE__ */ jsx22("p", { className: "mt-2 text-sm text-[var(--color-text-primary)]", children: next }) : null
+        facts.length > 0 ? /* @__PURE__ */ jsx23("p", { className: "mt-2 text-sm text-[var(--color-text-secondary)]", children: facts.join(" \xB7 ") }) : null,
+        work.state === "failed" && reason ? /* @__PURE__ */ jsx23("p", { className: "mt-2 text-sm text-[var(--color-text-error)]", children: reason }) : null,
+        (work.state === "done" || work.state === "failed") && next ? /* @__PURE__ */ jsx23("p", { className: "mt-2 text-sm text-[var(--color-text-primary)]", children: next }) : null
       ]
     }
   );
@@ -2695,6 +2866,8 @@ export {
   BACKGROUND_WORK_FIELDS,
   BACKGROUND_WORK_STATES,
   BackgroundWork,
+  ChatMessage,
+  ConversationList,
   KIT_MESSAGES,
   KitBackLink,
   KitFields,

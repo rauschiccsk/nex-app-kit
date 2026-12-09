@@ -41,6 +41,8 @@ export { guideTarget } from "./guide/catalog";
 export type { GuideCatalog, GuideStep, GuideSubjectKind } from "./guide/catalog";
 export type { WebAppProps } from "./web/WebApp";
 export { KitBackLink, KitPage } from "./screens/KitPage";
+export { ChatMessage, ConversationList } from "./screens/Conversations";
+export type { ChatMessageProps, ConversationItem, ConversationListProps } from "./screens/Conversations";
 export type { KitPageProps } from "./screens/KitPage";
 export { KitFields, KitTable, TIGHT_ROWS } from "./screens/KitTable";
 // DEV-630 — a work in the background, shown the same clear way in every app (KONTRAKT.md, „Práca na pozadí“).

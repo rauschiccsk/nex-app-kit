@@ -6,6 +6,16 @@ import type { KitMessageKey } from "./sk";
 
 export const kitEn: Record<KitMessageKey, Message> = {
   "kit.back.to": "Back to: {screen}",
+  "kit.chat.mine": "My conversations",
+  "kit.chat.new": "New conversation",
+  "kit.chat.empty": "There is no conversation here yet.",
+  "kit.chat.rename": "Rename the conversation",
+  "kit.chat.renameLabel": "New name of the conversation",
+  "kit.chat.save": "Save",
+  "kit.chat.cancel": "Cancel",
+  "kit.chat.delete": "Delete the conversation",
+  "kit.chat.deleteConfirm": "Delete the conversation „{title}“? A deleted conversation cannot be brought back.",
+  "kit.chat.deleteYes": "Delete",
   "kit.error.reload": "Reload",
   "kit.error.text": "This page could not be shown. Try reloading it; if it happens again, tell the app's administrator.",
   "kit.error.title": "⚠️ The page ran into an error",

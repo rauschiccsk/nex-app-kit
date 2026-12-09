@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -27,6 +28,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .i18n import DEFAULT_LANGUAGE, Params, tr
+
+logger = logging.getLogger(__name__)
 
 #: The families an app offers; Claude Code resolves each to its newest model.
 FAMILIES: tuple[str, ...] = ("fable", "opus", "sonnet", "haiku")
@@ -50,6 +53,8 @@ BAD_ANSWER = "bad_answer"
 #: DEV-490: Claude Code answered with another model than the asked family — it does not know the family (an older
 #: Claude Code runs its own default instead: 22.11.2026 Orthodox Hermenia's „fable“ ran on Opus 4.8).
 MODEL_UNAVAILABLE = "model_unavailable"
+#: DEV-697: Claude's API refused the request itself (400) — an error of the app; asking again does not help.
+REQUEST_REFUSED = "request_refused"
 
 _SENTENCES = {
     TOKEN_MISSING: "kit.server.claudeTokenMissing",
@@ -59,7 +64,24 @@ _SENTENCES = {
     UNAVAILABLE: "kit.server.claudeUnavailable",
     BAD_ANSWER: "kit.server.claudeBadAnswer",
     MODEL_UNAVAILABLE: "kit.server.claudeModelUnavailable",
+    REQUEST_REFUSED: "kit.server.claudeRequestRefused",
 }
+
+#: DEV-697: what Claude's API takes as the schema of a structured answer — an object at the top, no alternatives there.
+_SCHEMA_TOP_ALTERNATIVES = ("oneOf", "anyOf", "allOf")
+
+
+def _refused_schema(schema: Mapping[str, Any]) -> str | None:
+    """Why Claude's API would refuse *schema* as the input schema of the answer tool — ``None`` when it takes it.
+
+    09.12.2026 NEX Finance 0.2.0 sent „$defs“ and „oneOf“ at the top: „400 tools.1.custom.input_schema.type: Field
+    required“, and with a „type“ added „input_schema does not support oneOf, allOf, or anyOf at the top level“."""
+    if schema.get("type") != "object":
+        return 'the answer schema must be "type": "object" at the top level'
+    found = [key for key in _SCHEMA_TOP_ALTERNATIVES if key in schema]
+    if found:
+        return f"the answer schema may not have {', '.join(found)} at the top level — put the choice in a property"
+    return None
 
 
 class ClaudeFailure(Exception):
@@ -115,7 +137,7 @@ def token_present() -> bool:
     return bool(os.environ.get(TOKEN_VARIABLE, "").strip())
 
 
-def ask(
+def _ask(
     prompt: str,
     *,
     family: str = "sonnet",
@@ -128,6 +150,11 @@ def ask(
     family (a programming error, not the person's)."""
     if family not in FAMILIES:
         raise ValueError(f"unknown Claude family {family!r}; one of {', '.join(FAMILIES)}")
+    # DEV-697: a schema Claude's API refuses is the app's programming error — said before anything runs, so the app's
+    # own tests (with a stand-in Claude) catch it.
+    refused = _refused_schema(schema) if schema is not None else None
+    if refused:
+        raise ValueError(f"Claude's API would refuse this schema (400): {refused}")
     token = os.environ.get(TOKEN_VARIABLE, "").strip()
     if not token:
         raise ClaudeFailure(TOKEN_MISSING, f"{TOKEN_VARIABLE} is empty")
@@ -188,6 +215,25 @@ def ask(
     return _answer(done, schema is not None, family)
 
 
+def ask(
+    prompt: str,
+    *,
+    family: str = "sonnet",
+    system: str | None = None,
+    schema: Mapping[str, Any] | None = None,
+    images: Sequence[Image] = (),
+    timeout: float = DEFAULT_TIMEOUT_SECONDS,
+) -> Answer:
+    """One turn with Claude through the subscription — :func:`_ask`. DEV-697: why a turn failed is written to the log
+    (no secret is in it — the code stays in the environment), so whoever reads the app's log sees the reason the person
+    only reads as a sentence."""
+    try:
+        return _ask(prompt, family=family, system=system, schema=schema, images=images, timeout=timeout)
+    except ClaudeFailure as failure:
+        logger.warning("Claude turn (%s) failed: %s — %s", family, failure.code, failure.detail)
+        raise
+
+
 def _result_event(stdout: str) -> dict[str, Any] | None:
     for line in reversed(stdout.strip().splitlines()):
         try:
@@ -242,6 +288,8 @@ def _failure_code(status: Any, text: str) -> str:
     lowered = text.lower()
     if status in (401, 403) or "not logged in" in lowered or "authenticate" in lowered:
         return TOKEN_REJECTED
+    if status == 400 or "api error: 400" in lowered:
+        return REQUEST_REFUSED
     if status == 429 or "usage limit" in lowered or "rate limit" in lowered:
         return LIMIT
     return UNAVAILABLE

@@ -60,6 +60,31 @@ declare function KitBackLink({ label }: {
 }): react.JSX.Element | null;
 declare function KitPage({ title, crumb, subtitle, actions, width, children }: KitPageProps): react.JSX.Element;
 
+interface ConversationItem {
+    id: string | number;
+    title: string;
+    /** When it was opened or last spoken in — shown under the title as the app writes it. */
+    when?: string;
+}
+interface ConversationListProps {
+    items: ConversationItem[];
+    activeId?: string | number | null;
+    onOpen: (id: ConversationItem["id"]) => void;
+    onNew: () => void;
+    onRename: (id: ConversationItem["id"], title: string) => Promise<void>;
+    onDelete: (id: ConversationItem["id"]) => Promise<void>;
+}
+/** The person's conversations: open one, start a new one, rename or delete one. */
+declare function ConversationList({ items, activeId, onOpen, onNew, onRename, onDelete }: ConversationListProps): react.JSX.Element;
+interface ChatMessageProps {
+    /** Who speaks: the person, or the agent of the app. */
+    author: "person" | "agent";
+    children: ReactNode;
+}
+/** One message of a conversation — the person's on the right, the agent's on the left, in the colours of a
+ *  conversation (DEV-700), never in a button's. */
+declare function ChatMessage({ author, children }: ChatMessageProps): react.JSX.Element;
+
 declare const TIGHT_ROWS = "[&_th]:px-2 [&_th]:py-1 [&_td]:px-2 [&_td]:py-0.5 [&_td]:leading-tight [&_td_button]:py-0.5 [&_td_input]:py-0.5 [&_td_select]:py-0.5";
 declare function KitTable<Row>({ className, ...props }: DataTableProps<Row>): react.JSX.Element;
 interface KitFieldsProps {
@@ -155,6 +180,16 @@ declare const TEMPLATES: Readonly<Record<TemplateId, ComponentType<TemplateProps
 
 declare const kitSk: {
     "kit.back.to": string;
+    "kit.chat.mine": string;
+    "kit.chat.new": string;
+    "kit.chat.empty": string;
+    "kit.chat.rename": string;
+    "kit.chat.renameLabel": string;
+    "kit.chat.save": string;
+    "kit.chat.cancel": string;
+    "kit.chat.delete": string;
+    "kit.chat.deleteConfirm": string;
+    "kit.chat.deleteYes": string;
     "kit.error.reload": string;
     "kit.error.text": string;
     "kit.error.title": string;
@@ -313,4 +348,4 @@ declare function useKitT(): Translate;
 /** The person's language: their own choice, else the installation's, else the app's first — one it speaks. */
 declare function chooseLanguage(offered: readonly Language[], personal: string | null | undefined, installation: string | null | undefined): Language;
 
-export { AppManifest, BACKGROUND_WORK_FIELDS, BACKGROUND_WORK_STATES, BackgroundWork, type BackgroundWorkProps, type BackgroundWorkRead, type BackgroundWorkState, CurrentUser, type Frame, KIT_MESSAGES, KitBackLink, KitFields, type KitFieldsProps, type KitMessageKey, KitPage, type KitPageProps, KitTable, MODULES, type ModuleDefinition, REFRESH_WHILE_WORKING_MS, StandardApi, TEMPLATES, TIGHT_ROWS, TemplateApp, type TemplateAppProps, TemplateId, type TemplateProps, UserLayout, UserLayoutChanges, WebAccountRead, WebApp, type WebAppProps, chooseLanguage, mergeMessages, personName, roleLabel, useFrame, useKitT, useRefreshWhileWorking, useWebAccount };
+export { AppManifest, BACKGROUND_WORK_FIELDS, BACKGROUND_WORK_STATES, BackgroundWork, type BackgroundWorkProps, type BackgroundWorkRead, type BackgroundWorkState, ChatMessage, type ChatMessageProps, type ConversationItem, ConversationList, type ConversationListProps, CurrentUser, type Frame, KIT_MESSAGES, KitBackLink, KitFields, type KitFieldsProps, type KitMessageKey, KitPage, type KitPageProps, KitTable, MODULES, type ModuleDefinition, REFRESH_WHILE_WORKING_MS, StandardApi, TEMPLATES, TIGHT_ROWS, TemplateApp, type TemplateAppProps, TemplateId, type TemplateProps, UserLayout, UserLayoutChanges, WebAccountRead, WebApp, type WebAppProps, chooseLanguage, mergeMessages, personName, roleLabel, useFrame, useKitT, useRefreshWhileWorking, useWebAccount };
