@@ -7,6 +7,16 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.34.0
+- `[vzhľad]` **Práca na pozadí vyzerá živá — zelený pruh s percentami, výrazný krúžok, čas po sekundách** (DEV-730).
+  Director pri skúške na vzorke v NEX Inboxe (14 čítaní, asi dve minúty každé): „…krúžok … stojí a vyzará akoby sa nič
+  nerobili … indikátor by som chcel zelenou farbou a s percentami ako už máme vo viacerých miestach“. `BackgroundWork`
+  kreslí pruh priebehu z nex-shared (`ProgressBar` v0.53.0 — ten istý ako NEX Studio Visual): „Hotové 4 z 14“ a percentá,
+  zelená výplň, pri chybe červená; bežiaca práca nikdy neukáže 100 % pred koncom. Krúžok je zelený a výrazný, čas beží po
+  sekundách („beží 9 min 12 s“) a riadok povie, ktorý krok práve beží („teraz 5. z 14“). Texty po slovensky, maďarsky
+  a anglicky. Šablóna a jej kostra pripínajú nex-shared v0.53.0 — aplikácia ho dostane pri povýšení šablóny spolu so
+  zelenou farbou zmenených nastavení (nex-shared DEV-726).
+
 ## v0.33.0
 - `[nové]` **Rozhovor s agentom — premenovať a zmazať všade** (DEV-698). Director pri NEX Finance: „…nedá sa
   premenovať alebo zrušiť rozhovor. Chcel by som, aby sme to urobili tak, že všade kde bude rozhovor tieto funkcie budú

@@ -153,13 +153,15 @@ export const kitSk = {
   "kit.work.doneOf": "Hotové {done} z {total}",
   "kit.work.doneCount": "Hotové {done}",
   "kit.work.elapsed": "beží {time}",
-  "kit.work.elapsedShort": "beží menej ako minútu",
   "kit.work.remaining": "zostáva asi {time}",
   "kit.work.remainingShort": "zostáva menej ako minúta",
   "kit.work.minutes": "{minutes} min",
   "kit.work.hours": "{hours} h",
   "kit.work.hoursMinutes": "{hours} h {minutes} min",
   "kit.work.spent": "Spotreba AI:",
+  "kit.work.current": "teraz {current}. z {total}",
+  "kit.work.seconds": "{seconds} s",
+  "kit.work.minutesSeconds": "{minutes} min {seconds} s",
 } satisfies Record<string, Message>;
 
 export type KitMessageKey = keyof typeof kitSk;

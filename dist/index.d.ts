@@ -329,13 +329,15 @@ declare const kitSk: {
     "kit.work.doneOf": string;
     "kit.work.doneCount": string;
     "kit.work.elapsed": string;
-    "kit.work.elapsedShort": string;
     "kit.work.remaining": string;
     "kit.work.remainingShort": string;
     "kit.work.minutes": string;
     "kit.work.hours": string;
     "kit.work.hoursMinutes": string;
     "kit.work.spent": string;
+    "kit.work.current": string;
+    "kit.work.seconds": string;
+    "kit.work.minutesSeconds": string;
 };
 type KitMessageKey = keyof typeof kitSk;
 

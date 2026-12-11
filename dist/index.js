@@ -431,13 +431,15 @@ var kitEn = {
   "kit.work.doneOf": "Done {done} of {total}",
   "kit.work.doneCount": "Done {done}",
   "kit.work.elapsed": "running for {time}",
-  "kit.work.elapsedShort": "running for less than a minute",
   "kit.work.remaining": "about {time} left",
   "kit.work.remainingShort": "less than a minute left",
   "kit.work.minutes": "{minutes} min",
   "kit.work.hours": "{hours} h",
   "kit.work.hoursMinutes": "{hours} h {minutes} min",
-  "kit.work.spent": "AI usage:"
+  "kit.work.spent": "AI usage:",
+  "kit.work.current": "now {current} of {total}",
+  "kit.work.seconds": "{seconds} s",
+  "kit.work.minutesSeconds": "{minutes} min {seconds} s"
 };
 
 // src/locales/hu.ts
@@ -593,13 +595,15 @@ var kitHu = {
   "kit.work.doneOf": "K\xE9sz: {done} / {total}",
   "kit.work.doneCount": "K\xE9sz: {done}",
   "kit.work.elapsed": "eltelt id\u0151: {time}",
-  "kit.work.elapsedShort": "eltelt id\u0151: kevesebb mint egy perc",
   "kit.work.remaining": "h\xE1tral\xE9v\u0151 id\u0151: kb. {time}",
   "kit.work.remainingShort": "h\xE1tral\xE9v\u0151 id\u0151: kevesebb mint egy perc",
   "kit.work.minutes": "{minutes} perc",
   "kit.work.hours": "{hours} \xF3ra",
   "kit.work.hoursMinutes": "{hours} \xF3ra {minutes} perc",
-  "kit.work.spent": "AI-felhaszn\xE1l\xE1s:"
+  "kit.work.spent": "AI-felhaszn\xE1l\xE1s:",
+  "kit.work.current": "most: {current}. / {total}",
+  "kit.work.seconds": "{seconds} mp",
+  "kit.work.minutesSeconds": "{minutes} perc {seconds} mp"
 };
 
 // src/locales/sk.ts
@@ -755,13 +759,15 @@ var kitSk = {
   "kit.work.doneOf": "Hotov\xE9 {done} z {total}",
   "kit.work.doneCount": "Hotov\xE9 {done}",
   "kit.work.elapsed": "be\u017E\xED {time}",
-  "kit.work.elapsedShort": "be\u017E\xED menej ako min\xFAtu",
   "kit.work.remaining": "zost\xE1va asi {time}",
   "kit.work.remainingShort": "zost\xE1va menej ako min\xFAta",
   "kit.work.minutes": "{minutes} min",
   "kit.work.hours": "{hours} h",
   "kit.work.hoursMinutes": "{hours} h {minutes} min",
-  "kit.work.spent": "Spotreba AI:"
+  "kit.work.spent": "Spotreba AI:",
+  "kit.work.current": "teraz {current}. z {total}",
+  "kit.work.seconds": "{seconds} s",
+  "kit.work.minutesSeconds": "{minutes} min {seconds} s"
 };
 
 // src/i18n.ts
@@ -2739,6 +2745,7 @@ function ChatMessage({ author, children }) {
 
 // src/screens/BackgroundWork.tsx
 import { useEffect as useEffect15, useRef as useRef2, useState as useState15 } from "react";
+import { ProgressBar } from "nex-shared";
 import { jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
 var BACKGROUND_WORK_STATES = ["queued", "running", "paused", "failed", "done"];
 var BACKGROUND_WORK_FIELDS = [
@@ -2750,7 +2757,7 @@ var BACKGROUND_WORK_FIELDS = [
   "error_code"
 ];
 var REFRESH_WHILE_WORKING_MS = 3e3;
-var CLOCK_MS = 1e4;
+var CLOCK_MS = 1e3;
 var ACTIVE = ["queued", "running"];
 function remainingSeconds(work, now) {
   const { done, total, started_at } = work;
@@ -2766,6 +2773,15 @@ function duration(seconds, t, round) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest === 0 ? t("kit.work.hours", { hours }) : t("kit.work.hoursMinutes", { hours, minutes: rest });
+}
+function elapsedWords(seconds, t) {
+  const whole = Math.floor(seconds);
+  if (whole < 60) return t("kit.work.seconds", { seconds: whole });
+  if (whole < 3600) {
+    const minutes = Math.floor(whole / 60);
+    return whole % 60 === 0 ? t("kit.work.minutes", { minutes }) : t("kit.work.minutesSeconds", { minutes, seconds: whole % 60 });
+  }
+  return duration(whole, t, Math.floor);
 }
 function useNow(moving) {
   const [now, setNow] = useState15(() => Date.now());
@@ -2789,12 +2805,16 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
   const active = ACTIVE.includes(work.state);
   const now = useNow(work.state === "running");
   const { done, total } = work;
+  const share = total !== null && total > 0 && done !== null ? Math.min(100, done / total * 100) : null;
   const facts = [];
-  if (done !== null && total !== null) facts.push(t("kit.work.doneOf", { done, total }));
-  else if (done !== null) facts.push(t("kit.work.doneCount", { done }));
+  if (done !== null && total !== null && share === null) facts.push(t("kit.work.doneOf", { done, total }));
+  else if (done !== null && total === null) facts.push(t("kit.work.doneCount", { done }));
+  if (work.state === "running" && done !== null && total !== null && done < total) {
+    facts.push(t("kit.work.current", { current: done + 1, total }));
+  }
   if (work.state === "running" && work.started_at !== null) {
     const elapsed = Math.max(0, (now - Date.parse(work.started_at)) / 1e3);
-    facts.push(elapsed < 60 ? t("kit.work.elapsedShort") : t("kit.work.elapsed", { time: duration(elapsed, t, Math.floor) }));
+    facts.push(t("kit.work.elapsed", { time: elapsedWords(elapsed, t) }));
     const remaining = remainingSeconds(work, now);
     if (remaining !== null && done !== null && total !== null && done < total) {
       facts.push(
@@ -2803,7 +2823,6 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
     }
   }
   if (spent) facts.push(`${t("kit.work.spent")} ${spent}`);
-  const share = total !== null && total > 0 && done !== null ? Math.min(100, done / total * 100) : null;
   return /* @__PURE__ */ jsxs19(
     "section",
     {
@@ -2818,30 +2837,24 @@ function BackgroundWork({ label, work, spent, reason, next, actions }) {
             {
               "data-testid": "background-work-running",
               "aria-hidden": "true",
-              className: "inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border-default)] border-t-[var(--color-accent-primary)]"
+              className: "inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-[var(--color-state-success-bg)] border-t-[var(--color-status-success)]"
             }
           ) : null,
           /* @__PURE__ */ jsx23("span", { className: "font-medium text-[var(--color-text-primary)]", children: label }),
           /* @__PURE__ */ jsx23("span", { className: `rounded px-2 py-0.5 text-xs font-medium ${TONE[work.state]}`, children: t(`kit.work.state.${work.state}`) }),
           actions ? /* @__PURE__ */ jsx23("span", { className: "ml-auto flex items-center gap-2", children: actions }) : null
         ] }),
-        work.state !== "queued" && (share !== null || work.state === "running") ? /* @__PURE__ */ jsx23(
-          "div",
+        work.state !== "queued" && share !== null ? /* @__PURE__ */ jsx23("div", { className: "mt-2", children: /* @__PURE__ */ jsx23(
+          ProgressBar,
           {
-            role: "progressbar",
-            "aria-label": label,
-            "aria-valuemin": share !== null ? 0 : void 0,
-            "aria-valuemax": share !== null ? total ?? void 0 : void 0,
-            "aria-valuenow": share !== null ? done ?? void 0 : void 0,
-            className: "mt-2 h-1.5 w-full overflow-hidden rounded bg-[var(--color-state-muted-bg)]",
-            children: /* @__PURE__ */ jsx23(
-              "div",
-              {
-                className: `h-full rounded ${share === null ? "w-1/3 animate-pulse" : ""} ${work.state === "failed" ? "bg-[var(--color-status-error)]" : "bg-[var(--color-accent-primary)]"}`,
-                style: share !== null ? { width: `${share}%` } : void 0
-              }
-            )
+            percent: done !== null && total !== null && done < total ? Math.floor(share) : share,
+            label: t("kit.work.doneOf", { done: done ?? 0, total: total ?? 0 }),
+            name: label,
+            failed: work.state === "failed"
           }
+        ) }) : work.state === "running" ? (
+          // Without a known total the bar cannot count — it moves, in green.
+          /* @__PURE__ */ jsx23("div", { role: "progressbar", "aria-label": label, className: "mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-hover)]", children: /* @__PURE__ */ jsx23("div", { className: "h-full w-1/3 animate-pulse rounded-full bg-[var(--color-status-success)]" }) })
         ) : null,
         facts.length > 0 ? /* @__PURE__ */ jsx23("p", { className: "mt-2 text-sm text-[var(--color-text-secondary)]", children: facts.join(" \xB7 ") }) : null,
         work.state === "failed" && reason ? /* @__PURE__ */ jsx23("p", { className: "mt-2 text-sm text-[var(--color-text-error)]", children: reason }) : null,

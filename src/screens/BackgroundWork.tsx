@@ -6,8 +6,13 @@
 // 05.12.2026, Orthodox Hermenia 2.0.0 (SKIT): the pairing of an etalon collection ran 19 minutes with 181 calls of
 // Claude while the screen said only „Párovanie“ and „100 / 100“. The Director: „…všetko musí byť jasné a intuitívne …
 // ja tam nevidím, že prebieha niečo v pozadí.“
+//
+// DEV-730 — 11.12.2026, NEX Inbox's sample check (14 reads, about two minutes each): „…krúžok … stojí a vyzará akoby
+// sa nič nerobili … indikátor by som chcel zelenou farbou a s percentami ako už máme vo viacerých miestach“. The bar is
+// nex-shared's ProgressBar (the cockpit's own), the running mark is green and bold, the clock moves every second and
+// says which step runs now — a long step no longer looks frozen.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Translate } from "nex-shared";
+import { ProgressBar, type Translate } from "nex-shared";
 
 import { useKitT } from "../i18n";
 
@@ -45,7 +50,7 @@ void ALL_LISTED;
 
 /** How often a screen asks again while a work runs, and how often the clock of a running work moves. */
 export const REFRESH_WHILE_WORKING_MS = 3_000;
-const CLOCK_MS = 10_000;
+const CLOCK_MS = 1_000;
 
 const ACTIVE: readonly BackgroundWorkState[] = ["queued", "running"];
 
@@ -83,6 +88,19 @@ function duration(seconds: number, t: Translate, round: (minutes: number) => num
   return rest === 0 ? t("kit.work.hours", { hours }) : t("kit.work.hoursMinutes", { hours, minutes: rest });
 }
 
+/** How long the work runs, to the second under an hour: „42 s“, „9 min 12 s“, „2 h 10 min“. */
+function elapsedWords(seconds: number, t: Translate): string {
+  const whole = Math.floor(seconds);
+  if (whole < 60) return t("kit.work.seconds", { seconds: whole });
+  if (whole < 3600) {
+    const minutes = Math.floor(whole / 60);
+    return whole % 60 === 0
+      ? t("kit.work.minutes", { minutes })
+      : t("kit.work.minutesSeconds", { minutes, seconds: whole % 60 });
+  }
+  return duration(whole, t, Math.floor);
+}
+
 /** The current time, moving on its own while ``moving``. */
 function useNow(moving: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -109,12 +127,17 @@ export function BackgroundWork({ label, work, spent, reason, next, actions }: Ba
   const now = useNow(work.state === "running");
   const { done, total } = work;
 
+  const share = total !== null && total > 0 && done !== null ? Math.min(100, (done / total) * 100) : null;
   const facts: string[] = [];
-  if (done !== null && total !== null) facts.push(t("kit.work.doneOf", { done, total }));
-  else if (done !== null) facts.push(t("kit.work.doneCount", { done }));
+  // With a known share the bar says „Hotové 4 z 14“ above itself; the line below says the rest.
+  if (done !== null && total !== null && share === null) facts.push(t("kit.work.doneOf", { done, total }));
+  else if (done !== null && total === null) facts.push(t("kit.work.doneCount", { done }));
+  if (work.state === "running" && done !== null && total !== null && done < total) {
+    facts.push(t("kit.work.current", { current: done + 1, total }));
+  }
   if (work.state === "running" && work.started_at !== null) {
     const elapsed = Math.max(0, (now - Date.parse(work.started_at)) / 1000);
-    facts.push(elapsed < 60 ? t("kit.work.elapsedShort") : t("kit.work.elapsed", { time: duration(elapsed, t, Math.floor) }));
+    facts.push(t("kit.work.elapsed", { time: elapsedWords(elapsed, t) }));
     const remaining = remainingSeconds(work, now);
     if (remaining !== null && done !== null && total !== null && done < total) {
       facts.push(
@@ -125,8 +148,6 @@ export function BackgroundWork({ label, work, spent, reason, next, actions }: Ba
     }
   }
   if (spent) facts.push(`${t("kit.work.spent")} ${spent}`);
-
-  const share = total !== null && total > 0 && done !== null ? Math.min(100, (done / total) * 100) : null;
 
   return (
     <section
@@ -140,7 +161,7 @@ export function BackgroundWork({ label, work, spent, reason, next, actions }: Ba
           <span
             data-testid="background-work-running"
             aria-hidden="true"
-            className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--color-border-default)] border-t-[var(--color-accent-primary)]"
+            className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-[3px] border-[var(--color-state-success-bg)] border-t-[var(--color-status-success)]"
           />
         ) : null}
         <span className="font-medium text-[var(--color-text-primary)]">{label}</span>
@@ -149,21 +170,20 @@ export function BackgroundWork({ label, work, spent, reason, next, actions }: Ba
         </span>
         {actions ? <span className="ml-auto flex items-center gap-2">{actions}</span> : null}
       </div>
-      {work.state !== "queued" && (share !== null || work.state === "running") ? (
-        <div
-          role="progressbar"
-          aria-label={label}
-          aria-valuemin={share !== null ? 0 : undefined}
-          aria-valuemax={share !== null ? (total ?? undefined) : undefined}
-          aria-valuenow={share !== null ? (done ?? undefined) : undefined}
-          className="mt-2 h-1.5 w-full overflow-hidden rounded bg-[var(--color-state-muted-bg)]"
-        >
-          <div
-            className={`h-full rounded ${share === null ? "w-1/3 animate-pulse" : ""} ${
-              work.state === "failed" ? "bg-[var(--color-status-error)]" : "bg-[var(--color-accent-primary)]"
-            }`}
-            style={share !== null ? { width: `${share}%` } : undefined}
+      {work.state !== "queued" && share !== null ? (
+        <div className="mt-2">
+          <ProgressBar
+            // 249 of 250 is not „100 %“ — a running work rounds down; only the finished one is whole.
+            percent={done !== null && total !== null && done < total ? Math.floor(share) : share}
+            label={t("kit.work.doneOf", { done: done ?? 0, total: total ?? 0 })}
+            name={label}
+            failed={work.state === "failed"}
           />
+        </div>
+      ) : work.state === "running" ? (
+        // Without a known total the bar cannot count — it moves, in green.
+        <div role="progressbar" aria-label={label} className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-hover)]">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--color-status-success)]" />
         </div>
       ) : null}
       {facts.length > 0 ? (
