@@ -8,6 +8,7 @@ one sentence each — the same sentences the frontend's ``defineApp`` says (the 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -19,6 +20,20 @@ AUTH_MODES = ("password", "manager")
 KNOWN_LANGUAGES = ("sk", "hu", "en")
 
 AuthMode = Literal["password", "manager"]
+#: DEV-707 — a table or column the manifest names: small letters, digits and underscores, as SQL names them unquoted.
+_SQL_NAME = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+#: DEV-707 — the kinds a table's column may hold (``protected.KINDS`` without passwords — no app keeps a list of them).
+PROTECTED_KINDS = ("person", "company", "address", "email", "phone", "iban", "birth_number", "ico", "dic", "ic_dph")
+
+
+@dataclass(frozen=True)
+class ProtectedSource:
+    """DEV-707 — a column of the app's table whose values are protected (people, companies, addresses …): every value
+    in it is replaced by its mark before a question goes to AI."""
+
+    table: str
+    column: str
+    kind: str
 
 
 @dataclass(frozen=True)
@@ -37,8 +52,10 @@ class Manifest:
     languages: tuple[str, ...] = ("sk",)
     #: DEV-523 — the app has a web (``web/``) beside its administration: own accounts, sign-in by e-mail.
     web: bool = False
-    #: DEV-535 — Sprievodca: on unless the app says ``"guide": false`` (the cockpit switches it off for a special app).
+    #: DEV-535 — Sprievodca: on unless the app says ``"guide": false`` (DEV-737: chosen when the project is founded).
     guide: bool = True
+    #: DEV-707 — the app's columns with protected values, replaced by marks before every question to AI.
+    protected: tuple[ProtectedSource, ...] = ()
 
     @property
     def ai(self) -> bool:
@@ -108,6 +125,7 @@ def manifest_from_data(data: Any) -> Manifest:
     guide = data.get("guide", True)
     if not isinstance(guide, bool):
         problems.append("Sprievodca (guide) je true alebo false.")
+    protected = _protected_sources(data.get("protected", []), problems)
     if problems:
         raise ManifestError(problems)
     return Manifest(
@@ -118,7 +136,34 @@ def manifest_from_data(data: Any) -> Manifest:
         languages=tuple(languages),
         web=web is True,
         guide=guide is not False,
+        protected=protected,
     )
+
+
+def _protected_sources(raw: Any, problems: list[str]) -> tuple[ProtectedSource, ...]:
+    """DEV-707 — ``"protected": [{"table": "suppliers", "column": "name", "kind": "company"}, …]``."""
+    if not isinstance(raw, list):
+        problems.append("Chránené údaje (protected) sú zoznam stĺpcov — table, column, kind.")
+        return ()
+    sources: list[ProtectedSource] = []
+    for item in raw:
+        table = item.get("table") if isinstance(item, dict) else None
+        column = item.get("column") if isinstance(item, dict) else None
+        kind = item.get("kind") if isinstance(item, dict) else None
+        if not (
+            isinstance(table, str) and _SQL_NAME.match(table) and isinstance(column, str) and _SQL_NAME.match(column)
+        ):
+            problems.append(
+                f"Chránený stĺpec {json.dumps(item, ensure_ascii=False)} nemá tabuľku a stĺpec malými písmenami, "
+                "číslicami a podčiarknikmi (table, column)."
+            )
+            continue
+        if kind not in PROTECTED_KINDS:
+            problems.append(f"Druh chránených údajov „{kind}“ v {table}.{column} šablóna nepozná — pozná tieto: "
+                            f"{', '.join(PROTECTED_KINDS)}.")  # fmt: skip
+            continue
+        sources.append(ProtectedSource(table=table, column=column, kind=kind))
+    return tuple(sources)
 
 
 def load_manifest(path: str | Path) -> Manifest:

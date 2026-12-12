@@ -11,6 +11,7 @@
   "kit.server.claudeTokenRejected": "A Claude elutasította az előfizetés éves kódját — érvénytelen vagy visszavonták. A rendszergazda a vezérlőpulton az ügyfélnél ad meg újat, majd újra telepíti az alkalmazást.",
   "kit.server.claudeUnavailable": "A Claude most nem érhető el. Próbálja újra egy kis idő múlva.",
   "kit.server.claudeRequestRefused": "A Claude elutasította az alkalmazás kérését — ez az alkalmazás hibája, az ismétlés nem segít. Jelentse a rendszergazdának.",
+  "kit.server.claudeProtectedDataLeft": "Az AI-nak szánt kérdés olyan védett adatokat tartalmazott, amelyeket nem sikerült helyettesíteni — nem lett elküldve. Jelentse a rendszergazdának.",
   "kit.server.emailInvalid": "„{email}“ nem érvényes e-mail-cím.",
   "kit.server.emailRequired": "Az e-mail-cím megadása kötelező.",
   "kit.server.field.firstName": "Keresztnév",

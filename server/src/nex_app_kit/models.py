@@ -16,6 +16,7 @@ from sqlalchemy import (
     MetaData,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -252,4 +253,19 @@ class GuideEvent(KitBase):
     kind: Mapped[str] = mapped_column(String(14), nullable=False)
     step_id: Mapped[str | None] = mapped_column(String(80))
     detail: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _now_column()
+
+
+class Pseudonym(KitBase):
+    """DEV-707 — the table of marks: a protected value and its number, the mark Claude reads in its place
+    (``[OSOBA-0012]``). The one place where a mark meets its value; it never leaves the app's database. The same value
+    (by its ``key`` — without small letters, diacritics and spaces) keeps its number."""
+
+    __tablename__ = "kit_pseudonyms"
+    __table_args__ = (UniqueConstraint("kind", "key", name="uq_kit_pseudonyms_kind_key"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    key: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = _now_column()

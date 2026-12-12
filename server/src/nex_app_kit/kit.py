@@ -18,17 +18,20 @@ and read its settings with ``kit.settings.get_int("search_limit")``."""
 
 from __future__ import annotations
 
+import dataclasses
 import logging
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from fastapi import Depends, FastAPI, Request
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import Session as Db
 
+from . import claude, protected
 from .errors import KitError, forbidden, kit_error_handler, not_signed_in
 from .i18n import DEFAULT_LANGUAGE, check_server_messages, use_app_messages
 from .installation import Installation
@@ -208,6 +211,79 @@ class AppKit:
         return True
 
     # ── for the app's own code ─────────────────────────────────────────────────────────────────────
+    def ask(
+        self,
+        prompt: str,
+        *,
+        family: str = "sonnet",
+        system: str | None = None,
+        schema: Mapping[str, Any] | None = None,
+        images: Sequence[claude.Image] = (),
+        timeout: float = claude.DEFAULT_TIMEOUT_SECONDS,
+        known: Mapping[str, Iterable[str]] | None = None,
+        unprotected: str | None = None,
+    ) -> claude.Answer:
+        """DEV-707 — one turn with Claude (``claude.ask``), protected. Before it goes, every protected value of the
+        prompt and the system prompt becomes its mark (``[OSOBA-0012]``): the values of the app's columns named in the
+        manifest (``protected``), the values the code gives (*known*, by kind) and everything protected by its shape
+        (``protected.find``). The table of marks stays in the app's database; Claude's answer — its text and structured
+        data — comes back with the values. Protected data left after the replacement stops the turn
+        (``PROTECTED_DATA_LEFT``).
+
+        *unprotected* — the turn goes as it is, only with a reason the code says (a picture of an invoice cannot be
+        replaced); the log says the reason, never the text. A picture without it is refused — it cannot be protected."""
+        if unprotected is not None:
+            if not unprotected.strip():
+                raise ValueError("an unprotected turn says why (unprotected='…')")
+            logger.info("Claude turn without protection — %s", unprotected.strip())
+            return claude.ask(prompt, family=family, system=system, schema=schema, images=images, timeout=timeout)
+        if images:
+            raise ValueError("a picture cannot be protected — say why it goes as it is (unprotected='…')")
+        with self._session_factory() as db:
+            table = protected.DbPseudonyms(db)
+            lists = protected.merge(self._protected_values(db), known)
+            safe = protected.pseudonymize(prompt, table, lists)
+            safe_system = protected.pseudonymize(system, table, lists) if system else None
+            left = protected.find(safe.text, lists) + (protected.find(safe_system.text, lists) if safe_system else [])
+            db.commit()
+        if left:
+            kinds = ", ".join(sorted({finding.kind for finding in left}))
+            logger.warning("Claude turn stopped — protected data left after the replacement: %s", kinds)
+            raise claude.ClaudeFailure(claude.PROTECTED_DATA_LEFT, kinds)
+        counts = dict(safe.counts)
+        for kind, count in (safe_system.counts if safe_system else {}).items():
+            counts[kind] = counts.get(kind, 0) + count
+        logger.info("Claude turn protected — %s", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing")
+        answer = claude.ask(
+            safe.text,
+            family=family,
+            system=safe_system.text if safe_system else None,
+            schema=schema,
+            timeout=timeout,
+        )
+        with self._session_factory() as db:
+            table = protected.DbPseudonyms(db)
+            return dataclasses.replace(
+                answer,
+                text=protected.restore(answer.text, table),
+                data=protected.restore_data(answer.data, table),
+                protected=counts,
+            )
+
+    def _protected_values(self, db: Db) -> dict[str, list[str]]:
+        """DEV-707 — the values of the app's columns the manifest names as protected, by kind."""
+        values: dict[str, list[str]] = {}
+        for source in self.manifest.protected:
+            # The names were checked by the manifest (small letters, digits, underscores) — never a value of a person.
+            rows = db.execute(
+                text(
+                    f'SELECT DISTINCT "{source.column}" FROM "{source.table}" '  # noqa: S608
+                    f'WHERE "{source.column}" IS NOT NULL'
+                )
+            ).scalars()
+            values.setdefault(source.kind, []).extend(str(value) for value in rows)
+        return values
+
     def agent_choice(self, role: str) -> AgentChoice:
         if role not in {r.id for r in self.manifest.ai_roles}:
             raise ValueError(f"Rola agenta „{role}“ nie je v manifeste.")

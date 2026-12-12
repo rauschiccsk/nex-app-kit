@@ -216,6 +216,30 @@ ukazovala len „Párovanie“ a „100 / 100“ (DEV-630).
 Tabuľku strážia `test/background-work.test.tsx` (polia a stavy prvku) a `server/tests/test_background_work.py`
 (polia a stavy tvaru servera).
 
+## Otázka do AI chráni údaje (DEV-707)
+
+Aplikácia sa pýta Clauda **len cez `kit.ask(...)`** — rovnaké parametre ako `claude.ask` (rodina, `system`, `schema`,
+obrázky, čas) a navyše ochrana údajov. Pred odoslaním sa každý chránený údaj otázky aj pokynu nahradí značkou
+(`[OSOBA-0012]`, `[FIRMA-0007]`, `[EMAIL-0003]`, `[IBAN-0001]`, `[TELEFON-…]`, `[RC-…]`, `[ICO-…]`, `[DIC-…]`,
+`[ICDPH-…]`, `[ADRESA-…]`, `[HESLO-…]`); tabuľka značiek (`kit_pseudonyms`) je v databáze aplikácie a nikdy neodchádza.
+Odpoveď — text aj štruktúrované údaje — sa vráti s hodnotami; `answer.protected` povie, koľko údajov akého druhu sa
+nahradilo. GDPR chráni údaje fyzických osôb, názov firmy a IČO sú obchodné tajomstvo — chránia sa oboje.
+
+- **Čo sa nahradí:** hodnoty stĺpcov, ktoré manifest menuje v `protected`
+  (`[{"table": "suppliers", "column": "name", "kind": "company"}]`; druhy `person`, `company`, `address`, `email`,
+  `phone`, `iban`, `birth_number`, `ico`, `dic`, `ic_dph`), hodnoty, ktoré dá kód (`known={"person": [...]}`), a všetko,
+  čo sa pozná podľa tvaru: rodné číslo s platným dátumom a kontrolou, IBAN s kontrolnými číslicami, e-mail, telefón,
+  IČO, DIČ a IČ DPH s pomenovaním, heslo, kľúč či token. Meno, ktoré aplikácia nepozná, sa nájsť nedá — ľudí a firmy
+  dá aplikácia zo svojich tabuliek.
+- **Strážca:** keď po nahradení v otázke chránený údaj ostal, neodíde — `ClaudeFailure` s kódom `protected_data_left`
+  a vetou pre človeka.
+- **Výnimka len s dôvodom v kóde:** `kit.ask(..., unprotected="obraz faktúry sa zameniť nedá")` — otázka ide tak, ako
+  je; záznam povie dôvod, nikdy text. Obrázok bez výnimky sa odmietne, zameniť sa nedá.
+- **Na vlastné potreby** (kontrola pred uložením, prehľad pre správcu): `nex_app_kit.protected.find(text, known)`
+  a `protected.kinds(text, known)` — druhy a počty, nikdy hodnoty.
+
+Strážia to `server/tests/test_protected_data_never_reaches_claude.py`.
+
 ## Dokumenty aplikácie
 
 - Verzia aplikácie: server hlási `APP_VERSION`, ktorú dodá kokpit pri nasadení; bez nej najnovšiu verziu z poznámok

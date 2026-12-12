@@ -31,6 +31,7 @@ KIT_TABLES = (
     "kit_used_launch_tokens",
     "kit_sessions",
     "kit_users",
+    "kit_pseudonyms",
 )
 SIGNING_KEY = "test-launch-signing-key-not-a-secret"
 MODULE = "nex-skuska"

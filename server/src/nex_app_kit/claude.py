@@ -55,6 +55,8 @@ BAD_ANSWER = "bad_answer"
 MODEL_UNAVAILABLE = "model_unavailable"
 #: DEV-697: Claude's API refused the request itself (400) — an error of the app; asking again does not help.
 REQUEST_REFUSED = "request_refused"
+#: DEV-707: protected data stayed in the question after its values were replaced by marks — it is not sent.
+PROTECTED_DATA_LEFT = "protected_data_left"
 
 _SENTENCES = {
     TOKEN_MISSING: "kit.server.claudeTokenMissing",
@@ -65,6 +67,7 @@ _SENTENCES = {
     BAD_ANSWER: "kit.server.claudeBadAnswer",
     MODEL_UNAVAILABLE: "kit.server.claudeModelUnavailable",
     REQUEST_REFUSED: "kit.server.claudeRequestRefused",
+    PROTECTED_DATA_LEFT: "kit.server.claudeProtectedDataLeft",
 }
 
 #: DEV-697: what Claude's API takes as the schema of a structured answer — an object at the top, no alternatives there.
@@ -122,6 +125,8 @@ class Answer:
     usage: Mapping[str, int] = field(default_factory=dict)
     cost_usd: float = 0.0
     duration_ms: int | None = None
+    #: DEV-707 — how many protected values of each kind were replaced by marks before the turn (``AppKit.ask``).
+    protected: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

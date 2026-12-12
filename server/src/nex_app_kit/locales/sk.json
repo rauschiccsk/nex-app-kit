@@ -11,6 +11,7 @@
   "kit.server.claudeTokenRejected": "Claude odmietol ročný kód predplatného — je neplatný alebo zrušený. Správca zadá nový pri zákazníkovi v kokpite a aplikáciu nasadí znova.",
   "kit.server.claudeUnavailable": "Claude teraz nie je dostupný. Skúste to znova o chvíľu.",
   "kit.server.claudeRequestRefused": "Claude odmietol požiadavku aplikácie — je to chyba aplikácie a opakovanie nepomôže. Nahláste ju správcovi.",
+  "kit.server.claudeProtectedDataLeft": "Otázka pre AI obsahovala chránené údaje, ktoré sa nepodarilo nahradiť — neodoslala sa. Nahláste to správcovi.",
   "kit.server.emailInvalid": "„{email}“ nie je platný e-mail.",
   "kit.server.emailRequired": "E-mail je povinný.",
   "kit.server.field.firstName": "Meno",

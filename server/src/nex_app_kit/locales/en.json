@@ -11,6 +11,7 @@
   "kit.server.claudeTokenRejected": "Claude refused the yearly subscription code — it is invalid or revoked. The administrator enters a new one at the customer in the cockpit and deploys the app again.",
   "kit.server.claudeUnavailable": "Claude is not available right now. Try again in a moment.",
   "kit.server.claudeRequestRefused": "Claude refused the app's request — it is an error of the app and trying again will not help. Report it to the administrator.",
+  "kit.server.claudeProtectedDataLeft": "The question for AI held protected data that could not be replaced — it was not sent. Report it to the administrator.",
   "kit.server.emailInvalid": "“{email}” is not a valid e-mail.",
   "kit.server.emailRequired": "E-mail is required.",
   "kit.server.field.firstName": "First name",

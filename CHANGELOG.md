@@ -7,6 +7,19 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.36.0
+- `[nové]` **Otázka do AI chráni údaje — chránené údaje nahradí značkami, odpoveď vráti s hodnotami** (DEV-707).
+  Director po školení o bezpečnosti AI agentov: „…aby zabezpečiť to, že pri použití externých AI agentov neboli odoslané
+  chránené údaje. … Pri anonymizácii všetky takto chránené údaje sú len na jednom mieste (v jednej tabuľke) formou
+  unikátneho ID a samotný text.“ Server: `kit.ask(...)` (parametre ako `claude.ask`) pred odoslaním nahradí mená a firmy
+  zo stĺpcov, ktoré manifest menuje v `protected`, hodnoty od kódu (`known`) a všetko, čo sa pozná podľa tvaru (rodné
+  číslo s kontrolou, IBAN s kontrolnými číslicami, e-mail, telefón, IČO, DIČ, IČ DPH, heslo, kľúč, token) značkami ako
+  `[OSOBA-0012]`; tabuľka značiek `kit_pseudonyms` (migrácia `kit_0007`) ostáva v databáze aplikácie. Odpoveď — text aj
+  štruktúrované údaje — príde s hodnotami, `answer.protected` povie počty podľa druhu. Údaj, ktorý po nahradení ostal,
+  otázku zastaví (`protected_data_left`, veta sk/hu/en). Bez ochrany len s dôvodom v kóde (`unprotected="…"`), obrázok
+  len tak. `nex_app_kit.protected.find` a `kinds` dajú aplikácii druhy a počty pre vlastnú kontrolu (NEX Knowledge
+  DEV-739). KONTRAKT.md, časť „Otázka do AI chráni údaje“.
+
 ## v0.35.0
 - `[nové]` **Sprievodca sa volí pri založení projektu, ako AI** (DEV-737). Director: „Budeme mať aj aplikácie bez
   sprievodcu. … Čí aplikácia bude mať Sprievodcu alebo nie sa rozhodne pri založení projektu, podobne ako to, že
