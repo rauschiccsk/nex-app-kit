@@ -15,6 +15,9 @@ values.json (every key required, nothing else allowed):
     kit_server    pip requirement of its server, e.g.
                   "nex-app-kit @ https://github.com/rauschiccsk/nex-app-kit/archive/refs/tags/v0.3.0.tar.gz#subdirectory=server"
 
+Optional: languages (DEV-394), web and web_port (DEV-523), guide (DEV-737 — false: the app is founded without
+Sprievodca, the manifest says "guide": false; true or absent: with it, the template's default).
+
 --into replaces frontend/ (init.sh's skeleton), writes backend/, docker-compose.yml, docs/AKO_ZACAT.md and appends the
 template's block to .env.example. It refuses when a value is wrong or a placeholder would stay unfilled — a sentence
 for each. Standard library only: the cockpit runs it with its own Python."""
@@ -48,7 +51,8 @@ VERBATIM: tuple[str, ...] = ()
 
 #: DEV-394 — values the cockpit may give: the languages the app speaks, its main one first (none: Slovak only).
 #: DEV-523 — ``web`` (true: the app has a web, ``web/``, beside its administration) and its ``web_port``.
-OPTIONAL_KEYS = ("languages", "web", "web_port")
+#: DEV-737 — ``guide`` (false: the app is founded without Sprievodca — chosen when the project is founded, like AI).
+OPTIONAL_KEYS = ("languages", "web", "web_port", "guide")
 #: The languages the template speaks (nex-shared's ``LANGUAGES``, the server's ``i18n.LANGUAGES``).
 KNOWN_LANGUAGES = ("sk", "hu", "en")
 #: DEV-523 — the web's own texts — its first page — in every language the template speaks.
@@ -121,6 +125,8 @@ def check(values: dict) -> list[str]:
         problems.append(f"Prihlásenie je „password“ alebo „manager“, nie „{values['auth']}“.")
     if not isinstance(values["ai"], bool):
         problems.append("AI je true alebo false.")
+    if not isinstance(values.get("guide", True), bool):
+        problems.append("Sprievodca (guide) je true alebo false.")
     for key in ("backend_port", "frontend_port", "db_port"):
         if not isinstance(values[key], int) or not 1 <= values[key] <= 65535:
             problems.append(f"Port „{key}“ musí byť číslo od 1 do 65535.")
@@ -159,6 +165,9 @@ def manifest(values: dict) -> dict:
         data["languages"] = list(values["languages"])
     if values.get("web"):
         data["web"] = True
+    # DEV-737: Sprievodca is the template's default — only an app founded without it says so.
+    if values.get("guide", True) is False:
+        data["guide"] = False
     return data
 
 

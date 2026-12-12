@@ -74,6 +74,7 @@ def test_an_app_launched_from_nex_manager_gets_its_pairing_and_no_admin_password
         ({"slug": "Nex_Skuska"}, "Slug „Nex_Skuska“ nemá tvar malé písmená, číslice a pomlčky."),
         ({"auth": "token"}, "Prihlásenie je „password“ alebo „manager“, nie „token“."),
         ({"ai": "áno"}, "AI je true alebo false."),
+        ({"guide": "nie"}, "Sprievodca (guide) je true alebo false."),
         ({"db_port": "18002"}, "Port „db_port“ musí byť číslo od 1 do 65535."),
         ({"app_name": " "}, "Názov aplikácie je prázdny."),
         ({"farba": "modrá"}, "Hodnotu „farba“ kostra nepozná."),
@@ -83,6 +84,21 @@ def test_a_wrong_value_is_said(tmp_path, changes, problem):
     with pytest.raises(render.ScaffoldError) as caught:
         render.render("nsv-standard", {**VALUES, **changes}, tmp_path)
     assert problem in caught.value.problems
+
+
+@pytest.mark.parametrize(
+    ("guide", "written"), [(False, False), (True, None), (None, None)], ids=["off", "on", "unsaid"]
+)
+def test_sprievodca_is_chosen_when_the_project_is_founded(tmp_path, guide, written):
+    """DEV-737 — whether the app has Sprievodca is decided when the project is founded, like AI; only an app founded
+    without it says so in its manifest."""
+    values = dict(VALUES) if guide is None else {**VALUES, "guide": guide}
+
+    render.render("nsv-standard", values, tmp_path)
+
+    manifest = json.loads((tmp_path / "frontend" / "app.manifest.json").read_text("utf-8"))
+    assert manifest.get("guide") is written
+    assert ("guide" in manifest) is (guide is False)
 
 
 def test_a_missing_value_is_named(tmp_path):

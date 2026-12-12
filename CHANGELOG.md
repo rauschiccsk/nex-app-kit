@@ -7,6 +7,13 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.35.0
+- `[nové]` **Sprievodca sa volí pri založení projektu, ako AI** (DEV-737). Director: „Budeme mať aj aplikácie bez
+  sprievodcu. … Čí aplikácia bude mať Sprievodcu alebo nie sa rozhodne pri založení projektu, podobne ako to, že
+  aplikácia nepoužíva alebo používa AI.“ Kostra šablóny (`scaffold/render.py`) prijme voliteľnú hodnotu `guide`:
+  `false` založí aplikáciu bez Sprievodcu a manifest povie `"guide": false`; `true` alebo bez hodnoty je Sprievodca
+  zapnutý ako doteraz. NEX Studio Visual hodnotu dáva z poľa „Aplikácia má Sprievodcu“ na stránke Nový projekt.
+
 ## v0.34.0
 - `[vzhľad]` **Práca na pozadí vyzerá živá — zelený pruh s percentami, výrazný krúžok, čas po sekundách** (DEV-730).
   Director pri skúške na vzorke v NEX Inboxe (14 čítaní, asi dve minúty každé): „…krúžok … stojí a vyzará akoby sa nič
