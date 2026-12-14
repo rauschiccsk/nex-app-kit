@@ -40,7 +40,6 @@ if TYPE_CHECKING:
 ROLES = ("admin", "user")
 #: DEV-460: the agents choose from the families Claude is called with (``claude.FAMILIES``) — Fable among them.
 MODEL_FAMILIES = tuple((family, family.capitalize()) for family in claude.FAMILIES)
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
 USERNAME = re.compile(r"^[A-Za-z0-9._@-]{3,50}$")
 NAME_MAX = 100
 #: After this many wrong passwords in a row the account waits :data:`LOCK_FOR`.
@@ -571,8 +570,10 @@ def build_router(kit: AppKit) -> APIRouter:
             families = [f for f, _ in MODEL_FAMILIES]
             if body.model and body.model not in families:
                 raise invalid(f"Model je jeden z: {', '.join(families)} — nie „{body.model}“.", "KIT-AGENT-MODEL")
-            if body.effort and body.effort not in EFFORTS:
-                raise invalid(f"Úsilie je jedno z: {', '.join(EFFORTS)} — nie „{body.effort}“.", "KIT-AGENT-EFFORT")
+            if body.effort and body.effort not in claude.EFFORTS:
+                raise invalid(
+                    f"Úsilie je jedno z: {', '.join(claude.EFFORTS)} — nie „{body.effort}“.", "KIT-AGENT-EFFORT"
+                )
             row = db.get(AgentSetting, role)
             if row is None:
                 row = AgentSetting(role=role)

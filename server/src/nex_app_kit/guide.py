@@ -17,6 +17,13 @@ path for (``missing_step``), a path Claude could not compose right (``invalid_pl
 the app did not see done, a step skipped, a guiding stopped (and why) or finished, an idea, a rating; when guiding did
 not go well, Sprievodca writes one sentence of what would have helped (``note``). The admin reads it all in Settings.
 
+**Protected, one at a time.** DEV-746 (NEX Knowledge 1.3.0, specification §9.1 points 11 and 13): Sprievodca asks
+Claude through the app's protected question (``AppKit.ask`` — the person's goal and the names of objects go as marks,
+which it forgets after the answer) with the same lock-down as every question of the template, and only one of its
+questions runs at a time in the process: another waits :data:`TURN_WAIT_SECONDS`, then the person reads that
+Sprievodca is answering someone else. Its questions never pile up beside the app's own work on the shared limit of
+the subscription.
+
 Mounted unless the manifest says ``"guide": false``.
 """
 
@@ -24,6 +31,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
@@ -48,6 +56,10 @@ NOTE_FAMILY = "haiku"
 PLAN_TIMEOUT_SECONDS = 180
 NOTE_TIMEOUT_SECONDS = 90
 MESSAGE_MAX_CHARS = 2000
+#: DEV-746: how many questions of Sprievodca run at once in the process, and how long another one waits for its turn.
+TURNS_AT_ONCE = 1
+TURN_WAIT_SECONDS = 15.0
+_turns = threading.BoundedSemaphore(TURNS_AT_ONCE)
 CATALOG_MAX_STEPS = 400
 #: Why a person stopped the guiding — one click each on the screen.
 STOP_REASONS = ("unclear", "did_otherwise", "not_needed")
@@ -239,16 +251,21 @@ def build_guide_router(kit: AppKit) -> APIRouter:
         prompt = f"Catalog and objects (JSON):\n{_catalog_text(body)}\n\nConversation so far:\n{conversation}"
         if retry:
             prompt += f"\n\nYour previous path was refused: {retry}. Compose it again from the catalog only."
+        if not _turns.acquire(timeout=TURN_WAIT_SECONDS):
+            raise KitError(503, "KIT-GUIDE-BUSY", "kit.server.guide.busy")
         try:
-            answer = claude.ask(
+            answer = kit.ask(
                 prompt,
                 family=PLAN_FAMILY,
                 system=SYSTEM.format(app=kit.manifest.name, language=language),
                 schema=PLAN_SCHEMA,
                 timeout=PLAN_TIMEOUT_SECONDS,
+                forget_marks=True,
             )
         except claude.ClaudeFailure as exc:
             raise KitError(503, "KIT-GUIDE-CLAUDE", exc.key, params=exc.params) from None
+        finally:
+            _turns.release()
         return answer.data if isinstance(answer.data, dict) else {}
 
     def write_note(session_id: uuid.UUID, step_id: str | None, what: str, language: str) -> None:
@@ -264,11 +281,16 @@ def build_guide_router(kit: AppKit) -> APIRouter:
                 f"code {language}, say what would have helped the person here — a step missing in the catalog, an "
                 "unclear screen or button, a sentence that should be clearer."
             )
-            try:
-                answer = claude.ask(prompt, family=NOTE_FAMILY, timeout=NOTE_TIMEOUT_SECONDS)
-            except claude.ClaudeFailure as exc:
-                logger.info("guide note not written: %s", exc)
+            if not _turns.acquire(timeout=TURN_WAIT_SECONDS):
+                logger.info("guide note not written: Sprievodca was answering someone else")
                 return
+            try:
+                answer = kit.ask(prompt, family=NOTE_FAMILY, timeout=NOTE_TIMEOUT_SECONDS, forget_marks=True)
+            except claude.ClaudeFailure as exc:
+                logger.info("guide note not written: %s", exc.code)
+                return
+            finally:
+                _turns.release()
             db.add(
                 GuideEvent(
                     kind="note",

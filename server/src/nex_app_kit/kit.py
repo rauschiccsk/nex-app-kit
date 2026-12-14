@@ -20,9 +20,10 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import uuid
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,9 @@ from .web import WebSessions
 logger = logging.getLogger("nex_app_kit")
 
 ADMIN_USERNAME = "admin"
+#: DEV-746: how long past its time cap a question that forgets its marks counts as running — its answer is put back in
+#: that time; after it, a process that fell over no longer holds the marks it used.
+MARKS_MARGIN_SECONDS = 60
 ADMIN_ROLE = "admin"
 
 
@@ -216,12 +220,14 @@ class AppKit:
         prompt: str,
         *,
         family: str = "sonnet",
+        effort: str | None = None,
         system: str | None = None,
         schema: Mapping[str, Any] | None = None,
         images: Sequence[claude.Image] = (),
         timeout: float = claude.DEFAULT_TIMEOUT_SECONDS,
         known: Mapping[str, Iterable[str]] | None = None,
         unprotected: str | None = None,
+        forget_marks: bool = False,
     ) -> claude.Answer:
         """DEV-707 — one turn with Claude (``claude.ask``), protected. Before it goes, every protected value of the
         prompt and the system prompt becomes its mark (``[OSOBA-0012]``): the values of the app's columns named in the
@@ -230,45 +236,67 @@ class AppKit:
         data — comes back with the values. Protected data left after the replacement stops the turn
         (``PROTECTED_DATA_LEFT``).
 
+        *effort* — DEV-746: the effort of Settings → Agents (``claude.EFFORTS``), ``None`` = Claude Code's own.
+
+        *forget_marks* — DEV-746: the marks of this question do not outlive it. After the answer is put back — also
+        when the question failed — they are deleted unless another running question uses them or a question that keeps
+        its marks gave or used them; after a process fell over, the next question deletes them once the time cap and
+        :data:`MARKS_MARGIN_SECONDS` passed. Every protected question first deletes such leftovers.
+
         *unprotected* — the turn goes as it is, only with a reason the code says (a picture of an invoice cannot be
         replaced); the log says the reason, never the text. A picture without it is refused — it cannot be protected."""
+        chosen = {"effort": effort} if effort is not None else {}
         if unprotected is not None:
             if not unprotected.strip():
                 raise ValueError("an unprotected turn says why (unprotected='…')")
             logger.info("Claude turn without protection — %s", unprotected.strip())
-            return claude.ask(prompt, family=family, system=system, schema=schema, images=images, timeout=timeout)
+            return claude.ask(
+                prompt, family=family, system=system, schema=schema, images=images, timeout=timeout, **chosen
+            )
         if images:
             raise ValueError("a picture cannot be protected — say why it goes as it is (unprotected='…')")
+        question = uuid.uuid4() if forget_marks else None
+        until = self.clock() + timedelta(seconds=timeout + MARKS_MARGIN_SECONDS) if forget_marks else None
         with self._session_factory() as db:
-            table = protected.DbPseudonyms(db)
+            protected.forget(db, self.clock())  # holds the lock of the table of marks until the commit
+            table = protected.DbPseudonyms(db, question=question, until=until)
             lists = protected.merge(self._protected_values(db), known)
             safe = protected.pseudonymize(prompt, table, lists)
             safe_system = protected.pseudonymize(system, table, lists) if system else None
             left = protected.find(safe.text, lists) + (protected.find(safe_system.text, lists) if safe_system else [])
             db.commit()
-        if left:
-            kinds = ", ".join(sorted({finding.kind for finding in left}))
-            logger.warning("Claude turn stopped — protected data left after the replacement: %s", kinds)
-            raise claude.ClaudeFailure(claude.PROTECTED_DATA_LEFT, kinds)
-        counts = dict(safe.counts)
-        for kind, count in (safe_system.counts if safe_system else {}).items():
-            counts[kind] = counts.get(kind, 0) + count
-        logger.info("Claude turn protected — %s", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing")
-        answer = claude.ask(
-            safe.text,
-            family=family,
-            system=safe_system.text if safe_system else None,
-            schema=schema,
-            timeout=timeout,
-        )
-        with self._session_factory() as db:
-            table = protected.DbPseudonyms(db)
-            return dataclasses.replace(
-                answer,
-                text=protected.restore(answer.text, table),
-                data=protected.restore_data(answer.data, table),
-                protected=counts,
+        try:
+            if left:
+                kinds = ", ".join(sorted({finding.kind for finding in left}))
+                logger.warning("Claude turn stopped — protected data left after the replacement: %s", kinds)
+                raise claude.ClaudeFailure(claude.PROTECTED_DATA_LEFT, kinds)
+            counts = dict(safe.counts)
+            for kind, count in (safe_system.counts if safe_system else {}).items():
+                counts[kind] = counts.get(kind, 0) + count
+            logger.info(
+                "Claude turn protected — %s", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "nothing"
             )
+            answer = claude.ask(
+                safe.text,
+                family=family,
+                system=safe_system.text if safe_system else None,
+                schema=schema,
+                timeout=timeout,
+                **chosen,
+            )
+            with self._session_factory() as db:
+                table = protected.DbPseudonyms(db)
+                return dataclasses.replace(
+                    answer,
+                    text=protected.restore(answer.text, table),
+                    data=protected.restore_data(answer.data, table),
+                    protected=counts,
+                )
+        finally:
+            if question is not None:
+                with self._session_factory() as db:
+                    protected.forget(db, self.clock(), question)
+                    db.commit()
 
     def _protected_values(self, db: Db) -> dict[str, list[str]]:
         """DEV-707 — the values of the app's columns the manifest names as protected, by kind."""

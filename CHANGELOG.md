@@ -7,6 +7,22 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.37.0
+- `[nové]` **Otázka do AI s uzamknutým prostredím, úsilím a zabúdaním značiek; Sprievodca cez chránenú otázku, po
+  jednej** (DEV-746). Stavba NEX Knowledge 1.3.0 stála na predvypĺňaní: jej Špecifikácia (§9.1 body 1, 7, 10, 11, 13)
+  žiada od šablóny to, čo malo uzamknuté volanie aplikácie. Director: „Súhlasím, založ tiket a urob novú verziu
+  šablóny.“ Server:
+  - proces Claude Code dostane z prostredia servera len `claude.PASSED_ENVIRONMENT` (`PATH`, `LANG`), vlastnú prázdnu
+    konfiguráciu a kód predplatného — do 0.36.0 dostal celé prostredie aj s adresou databázy a kľúčmi aplikácie;
+  - `claude.ask` a `kit.ask` berú `effort` (`claude.EFFORTS` — hodnoty Nastavenia → Agenti), ide ako `--effort`;
+  - `kit.ask(..., forget_marks=True)`: značky otázky sa po spätnom preklade aj po zlyhaní zmažú, ak ich nepoužíva iná
+    bežiaca otázka a nedržia ich otázky bez voľby; po páde procesu ich zmaže najbližšia otázka po čase otázky a minúte
+    navyše; zápis a mazanie pod zámkom databázy (migrácia `kit_0008`: `kit_pseudonyms.kept`, `kit_pseudonym_uses`);
+  - Sprievodca sa pýta cez `kit.ask` so zabúdaním značiek a najviac jedna jeho otázka naraz v procese, ďalšia počká
+    15 s, potom veta „Sprievodca práve odpovedá inému — skúste to o chvíľu.“ (`KIT-GUIDE-BUSY`, sk/hu/en).
+  Povýšenie: aplikácia, ktorej skúšky podstrkujú `claude.ask`, dostane po novom Sprievodcu cez `kit.ask` — podstrčená
+  funkcia vidí otázku už so značkami.
+
 ## v0.36.0
 - `[nové]` **Otázka do AI chráni údaje — chránené údaje nahradí značkami, odpoveď vráti s hodnotami** (DEV-707).
   Director po školení o bezpečnosti AI agentov: „…aby zabezpečiť to, že pri použití externých AI agentov neboli odoslané

@@ -13,6 +13,7 @@ company's name and IČO are a trade secret and confidential by contract — both
 * :func:`pseudonymize` — every finding becomes a mark like ``[OSOBA-0012]``; the table of marks (mark → value) is in
   the app's database (:class:`DbPseudonyms`) and never leaves. The same value keeps its mark.
 * :func:`restore` / :func:`restore_data` — the marks in Claude's answer back to the values.
+* :func:`forget` — DEV-746: the marks of a question that forgets them deleted once no running question uses them.
 
 Nothing here logs a value; what is said about a text are kinds and counts.
 """
@@ -21,15 +22,18 @@ from __future__ import annotations
 
 import re
 import unicodedata
+import uuid
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import delete, exists, func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .models import Pseudonym
+from .models import Pseudonym, PseudonymUse
 
 # The kinds of protected data — the app names its lists by them, the marks carry their label.
 PERSON = "person"
@@ -318,30 +322,72 @@ class MemoryPseudonyms:
         return found[1] if found and found[0] == kind else None
 
 
-class DbPseudonyms:
-    """The table of marks in the app's database (``kit_pseudonyms``) — the one place where a mark meets its value."""
+#: DEV-746: the key of the database lock every writer of the table of marks holds until its transaction ends — giving
+#: or using a mark and deleting marks never run into each other (a question must not get a mark another one deletes).
+MARKS_LOCK = 7_460_001
 
-    def __init__(self, session: Session) -> None:
+
+def lock(session: Session) -> None:
+    """Hold the lock of the table of marks until *session*'s transaction ends (DEV-746)."""
+    session.execute(select(func.pg_advisory_xact_lock(MARKS_LOCK)))
+
+
+class DbPseudonyms:
+    """The table of marks in the app's database (``kit_pseudonyms``) — the one place where a mark meets its value.
+
+    DEV-746: *question* given — the question forgets its marks: a mark it gives is not kept and every mark it uses is
+    recorded as used by it until *until* (:func:`forget` deletes them after it). Without — the marks are kept for good,
+    also a mark a forgetting question gave before. A writer holds :func:`lock`."""
+
+    def __init__(self, session: Session, *, question: uuid.UUID | None = None, until: datetime | None = None) -> None:
+        if (question is None) != (until is None):
+            raise ValueError("a question that forgets its marks says until when it may run")
         self._session = session
+        self._question = question
+        self._until = until
 
     def number(self, kind: str, value: str) -> int:
         key = key_of(kind, value)
-        query = select(Pseudonym.id).where(Pseudonym.kind == kind, Pseudonym.key == key)
-        found = self._session.execute(query).scalar_one_or_none()
-        if found is not None:
-            return found
-        try:
-            with self._session.begin_nested():
-                row = Pseudonym(kind=kind, key=key, value=value)
-                self._session.add(row)
-            return row.id
-        except IntegrityError:  # another turn gave the same value its mark meanwhile
-            return self._session.execute(query).scalar_one()
+        keep = self._question is None
+        query = select(Pseudonym.id, Pseudonym.kept).where(Pseudonym.kind == kind, Pseudonym.key == key)
+        found = self._session.execute(query).one_or_none()
+        if found is None:
+            try:
+                with self._session.begin_nested():
+                    row = Pseudonym(kind=kind, key=key, value=value, kept=keep)
+                    self._session.add(row)
+                number = row.id
+            except IntegrityError:  # another turn gave the same value its mark meanwhile
+                number = self._session.execute(query).one().id
+        else:
+            number = found.id
+            if keep and not found.kept:
+                self._session.execute(update(Pseudonym).where(Pseudonym.id == number).values(kept=True))
+        if self._question is not None:
+            self._session.execute(
+                insert(PseudonymUse)
+                .values(question=self._question, pseudonym_id=number, until=self._until)
+                .on_conflict_do_nothing()
+            )
+        return number
 
     def value(self, kind: str, number: int) -> str | None:
         return self._session.execute(
             select(Pseudonym.value).where(Pseudonym.id == number, Pseudonym.kind == kind)
         ).scalar_one_or_none()
+
+
+def forget(session: Session, now: datetime, question: uuid.UUID | None = None) -> int:
+    """DEV-746 — *question* is over (also when it failed): its uses end. Uses past their time end too — the question of
+    a process that fell over. Then every mark no question keeps and no running question uses is deleted, its value
+    with it. Returns how many marks were deleted; the caller commits."""
+    lock(session)
+    if question is not None:
+        session.execute(delete(PseudonymUse).where(PseudonymUse.question == question))
+    session.execute(delete(PseudonymUse).where(PseudonymUse.until < now))
+    in_use = exists().where(PseudonymUse.pseudonym_id == Pseudonym.id)
+    deleted = session.execute(delete(Pseudonym).where(Pseudonym.kept.is_(False), ~in_use))
+    return deleted.rowcount or 0
 
 
 #: What gives an app's lists of values for one turn — e.g. its tables named in the manifest.

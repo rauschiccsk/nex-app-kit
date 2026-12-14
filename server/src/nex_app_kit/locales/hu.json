@@ -78,6 +78,7 @@
   "kit.setting.maxHours.description": "Legkésőbb hány óra után kell újra bejelentkezni, akkor is, ha a felhasználó dolgozik.",
   "kit.setting.maxHours.label": "Leghosszabb bejelentkezés",
   "kit.setting.maxHours.unit": "óra",
+  "kit.server.guide.busy": "A Kalauz éppen másnak válaszol — próbálja újra egy kicsit később.",
   "kit.server.guide.empty": "Írja meg, mit szeretne tenni.",
   "kit.server.guide.sessionNotFound": "Ilyen beszélgetés a Kalauzzal nem létezik.",
   "kit.server.guide.notGuiding": "Ez a beszélgetés a Kalauzzal már véget ért.",

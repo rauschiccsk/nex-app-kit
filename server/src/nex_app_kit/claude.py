@@ -8,10 +8,11 @@ API key; the subscription code was refused (401) and nothing that needs AI worke
 here and writes no access of its own.
 
 :func:`ask` runs one turn: a family of models (never a pinned version — Claude Code takes the newest), an optional
-system prompt, an optional JSON schema the answer must follow, optional images, a time cap. No tools, no MCP, no
-session kept, an empty working directory (no project instructions are read). :func:`check` tells whether the
-subscription answers — what the app's screen shows. A failure is a :class:`ClaudeFailure` with a code and a sentence
-for the person in their language.
+effort, an optional system prompt, an optional JSON schema the answer must follow, optional images, a time cap. No
+tools, no MCP, no session kept, an empty working directory (no project instructions are read) and an environment of
+only the variables :data:`PASSED_ENVIRONMENT` names — no secret of the server reaches the process (DEV-746).
+:func:`check` tells whether the subscription answers — what the app's screen shows. A failure is a
+:class:`ClaudeFailure` with a code and a sentence for the person in their language.
 """
 
 from __future__ import annotations
@@ -37,6 +38,13 @@ FAMILIES: tuple[str, ...] = ("fable", "opus", "sonnet", "haiku")
 TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 #: The binary; an image of the template installs it (scaffold ``backend/Dockerfile``).
 CLAUDE_BIN = os.environ.get("CLAUDE_BIN", "claude")
+#: DEV-746: the only variables of the server's environment the process of Claude Code gets — besides its own empty
+#: configuration (``HOME``, ``CLAUDE_CONFIG_DIR``) and the subscription code. 14.12.2026 NEX Knowledge 1.3.0
+#: (specification §9.1 point 1): until 0.36.0 the process got the whole environment of the server — the address of the
+#: database and the app's keys with it. An app's check of the lock-down reads this, not a copy.
+PASSED_ENVIRONMENT: tuple[str, ...] = ("PATH", "LANG")
+#: DEV-746: the efforts Claude Code takes (``--effort``) — the values of Settings → Agents.
+EFFORTS: tuple[str, ...] = ("low", "medium", "high", "xhigh", "max")
 #: How long one turn may take unless the caller says otherwise.
 DEFAULT_TIMEOUT_SECONDS = 600
 #: The turn :func:`check` asks — short, on the cheapest family.
@@ -146,15 +154,18 @@ def _ask(
     prompt: str,
     *,
     family: str = "sonnet",
+    effort: str | None = None,
     system: str | None = None,
     schema: Mapping[str, Any] | None = None,
     images: Sequence[Image] = (),
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
 ) -> Answer:
     """One turn with Claude through the subscription. Raises :class:`ClaudeFailure`; ``ValueError`` for an unknown
-    family (a programming error, not the person's)."""
+    family or effort (a programming error, not the person's)."""
     if family not in FAMILIES:
         raise ValueError(f"unknown Claude family {family!r}; one of {', '.join(FAMILIES)}")
+    if effort is not None and effort not in EFFORTS:
+        raise ValueError(f"unknown Claude effort {effort!r}; one of {', '.join(EFFORTS)}")
     # DEV-697: a schema Claude's API refuses is the app's programming error — said before anything runs, so the app's
     # own tests (with a stand-in Claude) catch it.
     refused = _refused_schema(schema) if schema is not None else None
@@ -183,6 +194,8 @@ def _ask(
         "--model",
         family,
     ]
+    if effort is not None:
+        argv += ["--effort", effort]
     if system:
         argv += ["--system-prompt", system]
     if schema is not None:
@@ -202,13 +215,10 @@ def _ask(
         tempfile.TemporaryDirectory(prefix="kit-claude-") as cwd,
         tempfile.TemporaryDirectory(prefix="kit-claude-config-") as config,
     ):
-        env = {
-            **os.environ,
-            "HOME": config,
-            "CLAUDE_CONFIG_DIR": config,
-            TOKEN_VARIABLE: token,
-        }
-        env.pop("ANTHROPIC_API_KEY", None)  # the subscription only — never a key that would take precedence
+        # Only the variables named — never ANTHROPIC_API_KEY (it would take precedence over the subscription code), the
+        # database's address or any other secret of the server (DEV-746).
+        env = {name: os.environ[name] for name in PASSED_ENVIRONMENT if name in os.environ}
+        env.update({"HOME": config, "CLAUDE_CONFIG_DIR": config, TOKEN_VARIABLE: token})
         try:
             done = subprocess.run(
                 argv, cwd=cwd, env=env, input=message + "\n", capture_output=True, text=True, timeout=timeout
@@ -224,6 +234,7 @@ def ask(
     prompt: str,
     *,
     family: str = "sonnet",
+    effort: str | None = None,
     system: str | None = None,
     schema: Mapping[str, Any] | None = None,
     images: Sequence[Image] = (),
@@ -233,7 +244,7 @@ def ask(
     (no secret is in it — the code stays in the environment), so whoever reads the app's log sees the reason the person
     only reads as a sentence."""
     try:
-        return _ask(prompt, family=family, system=system, schema=schema, images=images, timeout=timeout)
+        return _ask(prompt, family=family, effort=effort, system=system, schema=schema, images=images, timeout=timeout)
     except ClaudeFailure as failure:
         logger.warning("Claude turn (%s) failed: %s — %s", family, failure.code, failure.detail)
         raise

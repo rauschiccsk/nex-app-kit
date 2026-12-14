@@ -18,6 +18,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -269,3 +270,19 @@ class Pseudonym(KitBase):
     key: Mapped[str] = mapped_column(Text, nullable=False)
     value: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = _now_column()
+    #: DEV-746 — false while only questions that forget their marks (``AppKit.ask(forget_marks=True)``) gave or used
+    #: the mark: once none of them runs, the mark and its value are deleted. A question that keeps its marks sets it.
+    kept: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+
+
+class PseudonymUse(KitBase):
+    """DEV-746 — a mark a running question that forgets its marks uses, and until when the question may run (its time
+    cap and a margin): a process that fell over leaves its uses behind, and the next question removes them once past."""
+
+    __tablename__ = "kit_pseudonym_uses"
+
+    question: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    pseudonym_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("kit_pseudonyms.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

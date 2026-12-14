@@ -237,8 +237,23 @@ nahradilo. GDPR chráni údaje fyzických osôb, názov firmy a IČO sú obchodn
   je; záznam povie dôvod, nikdy text. Obrázok bez výnimky sa odmietne, zameniť sa nedá.
 - **Na vlastné potreby** (kontrola pred uložením, prehľad pre správcu): `nex_app_kit.protected.find(text, known)`
   a `protected.kinds(text, known)` — druhy a počty, nikdy hodnoty.
+- **Uzamknutie (DEV-746):** proces Claude Code dostane z prostredia servera len premenné z `claude.PASSED_ENVIRONMENT`
+  (`PATH`, `LANG`) a k nim vlastnú prázdnu konfiguráciu (`HOME`, `CLAUDE_CONFIG_DIR`) a kód predplatného — adresa
+  databázy ani kľúče aplikácie sa doň nedostanú. Ďalej bez nástrojov, bez MCP, bez uloženého sedenia, v prázdnom
+  dočasnom priečinku, s časovým stropom. Kontrola uzamknutia v aplikácii číta `claude.PASSED_ENVIRONMENT`, nie kópiu.
+- **Úsilie (DEV-746):** `kit.ask(..., effort="high")` — hodnota z Nastavenia → Agenti (`kit.agent_choice(rola).effort`,
+  hodnoty `claude.EFFORTS`); bez nej úsilie Claude Code.
+- **Otázka, ktorá zabudne svoje značky (DEV-746):** `kit.ask(..., forget_marks=True)` — po spätnom preklade, aj po
+  zlyhaní otázky, sa jej značky zmažú, ak ich práve nepoužíva iná bežiaca otázka a nedala ani nepoužila ich otázka, ktorá
+  si značky drží (bez voľby — značky ostávajú natrvalo ako doteraz). Po páde procesu ich zmaže najbližšia otázka, keď
+  uplynie časový strop otázky a minúta navyše (`kit_pseudonym_uses`, migrácia `kit_0008`). Na výsledok sa dá spoľahnúť
+  aj pri súbežných otázkach: zápis a mazanie značiek sa striedajú pod zámkom databázy.
+- **Sprievodca (DEV-746)** sa pýta cez `kit.ask` so zabúdaním značiek a najviac jedna jeho otázka beží naraz
+  v procese; ďalšia počká `guide.TURN_WAIT_SECONDS`, potom človek dostane vetu „Sprievodca práve odpovedá inému —
+  skúste to o chvíľu.“ (`KIT-GUIDE-BUSY`).
 
-Strážia to `server/tests/test_protected_data_never_reaches_claude.py`.
+Strážia to `server/tests/test_protected_data_never_reaches_claude.py`
+a `server/tests/test_a_question_to_ai_is_locked_down_and_forgets_its_marks.py`.
 
 ## Dokumenty aplikácie
 
