@@ -1092,7 +1092,11 @@ var useGuide = create()(
       say: (line) => set((s) => ({ lines: [...s.lines, line] })),
       think: () => set({ phase: "thinking" }),
       answered: (phase, sessionId, steps) => set({ phase, sessionId, steps, current: 0 }),
-      startGuiding: (now) => set({ phase: "guiding", current: 0, stepSince: now, stuckReported: false, rated: false }),
+      // DEV-754 — guiding without a step shows nothing and leaves no way out: it does not start.
+      startGuiding: (now) => {
+        if (get().steps.length === 0) return;
+        set({ phase: "guiding", current: 0, stepSince: now, stuckReported: false, rated: false });
+      },
       goTo: (index, now) => set({ current: index, stepSince: now, stuckReported: false }),
       markStuck: () => set({ stuckReported: true }),
       finish: () => set({ phase: "finished", stepSince: null }),
@@ -1112,7 +1116,13 @@ var useGuide = create()(
         stepSince,
         stuckReported,
         rated
-      })
+      }),
+      // DEV-754 — a browser that kept guiding on a step that is not there (saved before the fix) comes back to rest,
+      // so the person has the question and „Nový cieľ“ again instead of a screen with no way out.
+      merge: (persisted, current) => {
+        const kept = { ...current, ...persisted };
+        return kept.phase === "guiding" && !kept.steps[kept.current] ? { ...kept, phase: "idle", stepSince: null } : kept;
+      }
     }
   )
 );
@@ -1139,7 +1149,7 @@ function GuideChat() {
       const said = answer.empty_catalog ? t("kit.guiding.noCatalog") : answer.invalid ? t("kit.guiding.invalid") : answer.text;
       if (said) guide.say({ by: "guide", text: said });
       if (answer.kind === "missing" && !answer.empty_catalog) guide.say({ by: "guide", text: t("kit.guiding.missingNote") });
-      const phase = answer.kind === "plan" ? "planned" : answer.kind === "missing" ? "missing" : "asking";
+      const phase = answer.kind === "plan" ? answer.steps.length ? "planned" : "idle" : answer.kind === "missing" ? "missing" : "asking";
       guide.answered(phase, answer.session_id, answer.steps);
     } catch (e) {
       guide.say({ by: "guide", text: errorText(e, t("kit.guiding.failed")) });

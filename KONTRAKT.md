@@ -33,7 +33,7 @@ nej — cesta, ktorá chýba alebo pribudla len na jednej strane, je červená.
 | `PATCH /users/{id}` | heslo | Úprava používateľa: `email`, `role`, `first_name`, `last_name`, `is_active`, voliteľne `language` (od v0.16.0; bez neho sa jazyk nemení). |
 | `DELETE /users/{id}` | heslo | Zmazanie používateľa — aj iného správcu. Nemaže sa len účet `admin` (`KIT-ADMIN`) a vlastný účet (`KIT-SELF`), od v0.28.0 (DEV-638; dovtedy žiadny správca). Na koho ukazujú záznamy aplikácie, ten sa nevymaže (`KIT-USER-IN-USE`). |
 | `POST /users/{id}/password` | heslo | Nové heslo človeku (admin): `new_password`. Inému je to inicializačné heslo (pri prihlásení si ho zmení); od v0.17.0 aj sebe — vtedy je to riadne heslo, ostatné prehliadače sa prihlásia znovu, tento ostane. |
-| `GET /sessions` | vždy | Relácie — kto je prihlásený, odkedy, naposledy aktívny, prehliadač; `current` = táto. |
+| `GET /sessions` | vždy | Relácie — kto je prihlásený, odkedy, naposledy aktívny, prehliadač; `current` = táto. Len relácie, ktoré ešte platia (DEV-753). |
 | `DELETE /sessions/{id}` | vždy | Zrušenie relácie — prestane platiť hneď. |
 | `GET /system-settings` | vždy | Systémové nastavenia aplikácie: kľúč, hodnota, typ, popis, predvolená hodnota, ponuka (`choices`). |
 | `PATCH /system-settings/{key}` | vždy | Zmena jedného nastavenia: `value`; pri nastavení s ponukou len hodnota z nej. |
@@ -91,6 +91,9 @@ a jej katalóg má aspoň jeden krok — dovtedy ostáva „Ako začať“ s pí
 v „Ako urobiť“ (namiesto „Ako začať“) alebo v paneli z hornej lišty napíše, čo chce urobiť; Sprievodca pozrie stav
 aplikácie, opýta sa, keď cieľ nie je jasný, krátko povie kroky a ponúkne vedenie krok za krokom — otvorí obrazovku
 kroku, zvýrazní jeho tlačidlo, povie vetu, čo urobiť, a sám pokračuje, keď je krok hotový. **Kliká vždy človek.**
+Cieľ, ktorý je už dosiahnutý (cesta bez kroku), Sprievodca len povie a vedenie neponúkne; vedenie bez kroku nezačne
+a prehliadač, ktorý si také vedenie uložil, sa pri načítaní vráti do pokoja — pole na otázku a „Nový cieľ“ sú vždy po
+ruke (DEV-754).
 
 Cestu skladá Claude **výhradne z katalógu krokov**, ktorý dáva aplikácia v `defineApp(manifest, { guide: katalóg })`
 — v kostre je katalóg vo `frontend/src/guide.ts` (`export const guide: GuideCatalog`), kde ho hľadá aj kontrola kokpitu
@@ -153,7 +156,8 @@ Aplikácia má dve roly: `admin` (Správca) a `user` (Používateľ). Dĺžku he
 - **Používatelia** a nové heslo inému — len `admin`.
 - **Systémové nastavenia** vidí každý, mení len `admin`; zmena platí najneskôr do 30 sekúnd (tak to hovorí aj panel Systém).
 - **Agenti** platia pre celú aplikáciu — vidí a mení ich len `admin`.
-- **Relácie** — `admin` vidí a ruší všetky, `user` vidí len svoje.
+- **Relácie** — `admin` vidí a ruší všetky, `user` vidí len svoje. Zoznam ukazuje len relácie, ktoré ešte platia; relácia,
+  ktorej uplynula nečinnosť alebo najdlhší čas, sa v ňom neukáže a pri ďalšom prihlásení kohokoľvek sa zmaže (DEV-753).
 - **Ako začať** vidí každý prihlásený.
 - **Moje konto** a **rozloženie** patria vždy prihlásenému — v ceste nie je id, nikto nečíta ani nemení cudzie.
 

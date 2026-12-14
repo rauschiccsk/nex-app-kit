@@ -509,8 +509,12 @@ def build_router(kit: AppKit) -> APIRouter:
     # ── sessions ─────────────────────────────────────────────────────────────────────────────────
     @router.get("/sessions")
     def list_sessions(request: Request, user: User = Depends(kit.current_user), db: Db = db_dep) -> list[dict]:
+        # DEV-753 — Relácie show who is signed in: a session that ended by time is not listed.
         query = (
-            select(Session, User.username).join(User, User.id == Session.user_id).order_by(Session.last_seen_at.desc())
+            select(Session, User.username)
+            .join(User, User.id == Session.user_id)
+            .where(~kit.sessions.ended())
+            .order_by(Session.last_seen_at.desc())
         )
         if user.role != "admin":
             query = query.where(Session.user_id == user.id)

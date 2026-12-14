@@ -32,7 +32,9 @@ export function GuideChat() {
       const said = answer.empty_catalog ? t("kit.guiding.noCatalog") : answer.invalid ? t("kit.guiding.invalid") : answer.text;
       if (said) guide.say({ by: "guide", text: said });
       if (answer.kind === "missing" && !answer.empty_catalog) guide.say({ by: "guide", text: t("kit.guiding.missingNote") });
-      const phase: GuidePhase = answer.kind === "plan" ? "planned" : answer.kind === "missing" ? "missing" : "asking";
+      // DEV-754 — a plan without a step (the goal is reached already) has nothing to lead through: the person may ask anew.
+      const phase: GuidePhase =
+        answer.kind === "plan" ? (answer.steps.length ? "planned" : "idle") : answer.kind === "missing" ? "missing" : "asking";
       guide.answered(phase, answer.session_id, answer.steps);
     } catch (e: unknown) {
       guide.say({ by: "guide", text: errorText(e, t("kit.guiding.failed")) });

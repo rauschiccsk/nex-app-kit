@@ -19,7 +19,7 @@ from enum import StrEnum
 from urllib.parse import urlsplit
 
 from fastapi import Request, Response
-from sqlalchemy import delete, select
+from sqlalchemy import ColumnElement, delete, or_, select
 from sqlalchemy.orm import Session as Db
 
 from .manager import ManagerLink, ManagerUnavailable, admission_problem
@@ -98,6 +98,7 @@ class Sessions:
         self, db: Db, user: User, request: Request, response: Response, *, manager_token_version: int | None = None
     ) -> Session:
         now = self._clock()
+        self.forget_ended(db)
         token = secrets.token_urlsafe(32)
         max_hours = self._settings.get_int("auth_session_max_hours")
         row = Session(
@@ -159,6 +160,20 @@ class Sessions:
         if self._on_account_change is not None:
             db.flush()
             self._on_account_change(db, user, event)
+
+    # ── which still work ───────────────────────────────────────────────────────────────────────────
+    # DEV-753 — a session past the idle time or the longest time signs no one in (``resolve``), but its row stayed
+    # until the same browser came back: Relácie listed it as signed in and the rows piled up (UAT MÁGERSTAV 14.12.2026:
+    # 18 of 20 ended). The list shows only the working ones, and every sign-in forgets the ended ones.
+    def ended(self) -> ColumnElement[bool]:
+        """The sessions past the idle time or the longest time, as a condition of a query."""
+        now = self._clock()
+        idle = timedelta(minutes=self._settings.get_int("auth_session_idle_minutes"))
+        return or_(Session.expires_at <= now, Session.last_seen_at <= now - idle)
+
+    def forget_ended(self, db: Db) -> None:
+        """Delete the sessions that ended by time — they tell nothing: no one ended them, the time did."""
+        db.execute(delete(Session).where(self.ended()))
 
     # ── who is it ──────────────────────────────────────────────────────────────────────────────────
     def resolve(self, db: Db, request: Request) -> tuple[Session, User] | None:

@@ -7,6 +7,18 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.38.0
+- `[oprava]` **Relácie ukazujú len, kto je naozaj prihlásený** (DEV-753). V UAT MÁGERSTAV (NEX Inbox 2.2.0) bolo
+  14.12.2026 v Nastavenia → Relácie 20 riadkov, z nich 18 dávno skončených: šablóna mazala skončenú reláciu, až keď sa
+  ten istý prehliadač vrátil. `GET /sessions` ukazuje len relácie, ktoré ešte platia (`Sessions.ended()` — nečinnosť
+  alebo najdlhší čas), a každé prihlásenie skončené relácie zmaže (`Sessions.forget_ended`). Nikoho to neodhlási —
+  skončená relácia nikoho neprihlásila ani predtým.
+- `[oprava]` **Sprievodca nezostane vo vedení bez kroku** (DEV-754). Cieľ, ktorý už bol dosiahnutý („VERTECO už je
+  pripojené“), prišiel ako cesta bez kroku s ponukou „Veď ma krok za krokom“; vedenie bez kroku nič neukázalo, „Ako
+  urobiť“ schovalo pole aj „Nový cieľ“ a tlačidlo Sprievodca v hlavičke nič neotvorilo — a prehliadač si to uložil.
+  Cesta bez kroku teraz vedenie neponúkne, `startGuiding` bez kroku nezačne a uložené vedenie bez kroku sa pri
+  načítaní vráti do pokoja. Aplikácia na šablóne nemení nič.
+
 ## v0.37.0
 - `[nové]` **Otázka do AI s uzamknutým prostredím, úsilím a zabúdaním značiek; Sprievodca cez chránenú otázku, po
   jednej** (DEV-746). Stavba NEX Knowledge 1.3.0 stála na predvypĺňaní: jej Špecifikácia (§9.1 body 1, 7, 10, 11, 13)

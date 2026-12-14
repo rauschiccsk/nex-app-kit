@@ -279,6 +279,63 @@ describe("guiding step by step (DEV-535)", () => {
   });
 });
 
+// DEV-754 — 14.12.2026 NEX Inbox 2.2.0 in UAT: „Pripojiť VERTECO“ with VERTECO already connected got a plan without a
+// step and „Veď ma krok za krokom“; leading it put Sprievodca in guiding with nothing to show. „Ako urobiť“ then had
+// no field and no „Nový cieľ“, the top bar opened nothing, and the browser kept it. The Director: „V Ako urobiť zmizol
+// editor, nemám možnosť zadať ďaľšiu požiadavku“, „Tlačidlo Sprievodca nič neurobil“.
+describe("Sprievodca never stays in guiding without a step (DEV-754)", () => {
+  const DONE_ALREADY = {
+    session_id: "s1",
+    kind: "plan",
+    text: "VERTECO už je pripojené — netreba nič ďalšie urobiť.",
+    steps: [],
+    invalid: false,
+    empty_catalog: false,
+  };
+
+  it("a plan without a step — the goal is reached already — offers no leading; the question and „Nový cieľ“ stay", async () => {
+    app({ "POST /guide/plan": DONE_ALREADY });
+    await ask("Pripojiť VERTECO");
+
+    expect(await screen.findByText(DONE_ALREADY.text)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Veď ma krok za krokom" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Čo chcete urobiť?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nový cieľ" })).toBeInTheDocument();
+  });
+
+  it("guiding is not started without a step", () => {
+    useGuide.setState({ ...EMPTY_GUIDE, phase: "planned", sessionId: "s1", steps: [] });
+    useGuide.getState().startGuiding(Date.now());
+    expect(useGuide.getState().phase).not.toBe("guiding");
+  });
+
+  it("a browser that kept guiding without a step comes back to rest when the page loads", async () => {
+    // The same person (the owner is the one signed in) — a change of person would empty it anyway and hide the fault.
+    const stuck = {
+      owner: "jan",
+      phase: "guiding",
+      sessionId: "s1",
+      lines: [
+        { by: "person", text: "Pripojiť VERTECO" },
+        { by: "guide", text: DONE_ALREADY.text },
+      ],
+      steps: [],
+      current: 0,
+      stepSince: 1,
+      stuckReported: false,
+      rated: false,
+    };
+    useGuide.setState(EMPTY_GUIDE);
+    window.localStorage.setItem("nex_guide", JSON.stringify({ state: stuck, version: 0 }));
+    await useGuide.persist.rehydrate();
+
+    app();
+    expect(await screen.findByRole("textbox", { name: "Čo chcete urobiť?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nový cieľ" })).toBeInTheDocument();
+    expect(screen.getByText(DONE_ALREADY.text)).toBeInTheDocument();
+  });
+});
+
 describe("Sprievodca in the frame (DEV-535)", () => {
   it("the top bar opens the conversation beside any screen", async () => {
     app({}, "/areas/a1");
