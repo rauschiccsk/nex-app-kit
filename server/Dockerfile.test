@@ -7,6 +7,8 @@ WORKDIR /repo/server
 COPY server/pyproject.toml server/README.md ./
 RUN mkdir -p src/nex_app_kit && touch src/nex_app_kit/__init__.py && pip install --no-cache-dir -e ".[dev]"
 COPY KONTRAKT.md /repo/KONTRAKT.md
+# The scaffold's pytest options: the parallel-tests test runs with exactly what a new app gets (DEV-764).
+COPY scaffold/nsv-standard/backend/pyproject.toml /repo/scaffold/nsv-standard/backend/pyproject.toml
 COPY server/src ./src
 COPY server/tests ./tests
 CMD ["pytest", "-q", "-p", "no:cacheprovider"]

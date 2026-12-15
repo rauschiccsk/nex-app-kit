@@ -7,6 +7,24 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.39.0
+- `[nové]` **Skúšky servera v 8 častiach si delia prácu priebežne — voľná časť si vezme skúšky, ktoré čakajú
+  v zaneprázdnenej** (DEV-764). Kostra `nsv-standard` púšťala skúšky v 8 častiach s predvoleným rozdelením pytest-xdist
+  (`load`): každá časť dostane na začiatok súvislý balík susedných skúšok a čo už dostala, jej nikto nevezme. Pomalé
+  susedné skúšky sa tak nahromadia na pár častiach a ostatné časti na ne čakajú. Zmerané 15.12.2026 na celej sade
+  backendu s vlastnou databázou:
+  - NEX Knowledge (1 415 skúšok, matica prístupov 40 – 110 s na skúšku): 906 s pri predvolenom rozdelení, 269 s pri
+    `worksteal`; za sebou 1 668 s;
+  - NEX Finance (519 skúšok, najdlhšia ~6 s): 48 s pri predvolenom rozdelení, 42 s pri `worksteal`.
+
+  Zisk teda závisí od toho, koľko dlhých skúšok aplikácia má. Kostra má `addopts = "-n 8 --dist worksteal"`. Skúška
+  servera kitu beží presne s voľbami kostry: padne, keď skúška ostane čakať za dlhou skúškou v tej istej časti, a
+  poistka „každá zozbieraná skúška prebehla“ platí aj pri tomto rozdelení.
+
+  **Pri povýšení:** v `backend/pyproject.toml` aplikácie zmeň `addopts = "-n 8"` na `addopts = "-n 8 --dist worksteal"`
+  (ako kostra). Aplikácia, ktorá skúšky na časti ešte nedelí, zapne súbežný beh podľa kroku „Pri povýšení“ verzie
+  0.26.0 rovno s `--dist worksteal`. Skúšky sa nemenia.
+
 ## v0.38.1
 - `[oprava]` **Chránený údaj sa nájde v každom zápise — aj v JSON, v repr a s inými medzerami** (DEV-759). Audítor
   NEX Inbox 2.3.0 zistil, že Sprievodca poslal AI celé meno dodávateľa `Stavebniny "DOM" s.r.o.`: katalóg ide do otázky

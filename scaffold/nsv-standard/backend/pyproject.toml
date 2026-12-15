@@ -32,7 +32,10 @@ testpaths = ["tests"]
 # DEV-613 — the tests run in 8 parallel parts, each on its own test database (the kit's pytest plugin names it
 # <database>_gw<n>), and a green run must have run every test. 8, not "auto": measured on ANDROS for NEX Studio Visual,
 # 16 parts exhausted the test database's locks, and the server also runs customers' apps. `-n 0` runs one by one.
-addopts = "-n 8"
+# DEV-764 — `--dist worksteal`: a free part takes tests still waiting in a busy one. The default split hands each part
+# a run of neighbouring tests and never takes one back, so slow neighbours pile up on a few parts while the rest stand
+# idle — NEX Knowledge: 906 s under the default split, 269 s under worksteal, the same 1 415 tests.
+addopts = "-n 8 --dist worksteal"
 
 [tool.ruff]
 line-length = 120

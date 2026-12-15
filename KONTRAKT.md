@@ -123,6 +123,9 @@ Server kitu nesie doplnok pytest (`nex_app_kit.pytest_plugin`, vstupný bod `pyt
 aplikácii s nainštalovaným kitom. Pri súbežnom behu (`pytest-xdist`) dá každej časti vlastnú databázu skúšok: premenná
 končiaca na `TEST_DATABASE_URL` menuje `<databáza>_gw<n>` skôr, než ju prečíta `conftest.py`. Zelený beh, ktorý
 nespustil každú zozbieranú skúšku, zmení na červený. Adresu databázy nevypíše nikdy — nesie heslo.
+Kostra `nsv-standard` púšťa skúšky v 8 častiach s rozdelením `worksteal` (DEV-764): voľná časť si vezme
+skúšky, ktoré ešte čakajú v zaneprázdnenej časti. `server/tests/test_parallel_tests_and_every_test_ran.py`
+beží presne s voľbami kostry.
 
 ## Prihlásenie a relácia
 

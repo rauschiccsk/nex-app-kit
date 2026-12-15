@@ -12,11 +12,30 @@ The safeguards are the kit's pytest plugin, which every app with the kit install
 - under pytest-xdist each part gets its own database — every ``…TEST_DATABASE_URL`` names ``<database>_<part>`` before
   the app's conftest reads it — so two parts never empty each other's tables.
 The third, a fixed number of parts, is the scaffold's (``scaffold/nsv-standard/backend/pyproject.toml``).
+
+DEV-764 — the scaffold also says how the parts share the tests: a free part takes tests still waiting in a busy part
+(``--dist worksteal``). 15.12.2026 NEX Knowledge ran its 1 415 tests in 906 s in 8 parts under pytest-xdist's default
+split (``load``), which hands each part a run of neighbouring tests and never takes one back, so its slow access-matrix
+tests (40-110 s each) piled up on a few parts while the rest stood idle; ``worksteal`` ran the same tests in 269 s.
+The Director: „Súhlasím, založ tiket a implementuj“. The tests below run with exactly the scaffold's options.
 """
 
 from __future__ import annotations
 
+import shlex
+import tomllib
+from pathlib import Path
+
 import pytest
+
+#: What the cockpit writes into a new app on the template — the app's ``pytest`` runs with its ``addopts``.
+SCAFFOLD_PYPROJECT = Path(__file__).resolve().parents[2] / "scaffold" / "nsv-standard" / "backend" / "pyproject.toml"
+
+
+def _scaffold_options() -> list[str]:
+    pyproject = tomllib.loads(SCAFFOLD_PYPROJECT.read_text(encoding="utf-8"))
+    return shlex.split(pyproject["tool"]["pytest"]["ini_options"]["addopts"])
+
 
 THREE_TESTS = """
 def test_one():
@@ -51,8 +70,9 @@ def test_a_run_that_ran_every_test_stays_green(pytester: pytest.Pytester) -> Non
     assert "never ran" not in result.stdout.str()
 
 
-@pytest.mark.parametrize("parts", [[], ["-n", "2"]], ids=["one-by-one", "in-parallel"])
-def test_a_green_run_that_lost_a_test_is_red(pytester: pytest.Pytester, parts: list[str]) -> None:
+@pytest.mark.parametrize("split", ["one-by-one", "in-parallel", "as-the-scaffold"])
+def test_a_green_run_that_lost_a_test_is_red(pytester: pytest.Pytester, split: str) -> None:
+    parts = _scaffold_options() if split == "as-the-scaffold" else {"one-by-one": [], "in-parallel": ["-n", "2"]}[split]
     pytester.makeconftest(LOSE_TEST_TWO)
     pytester.makepyfile(THREE_TESTS)
 
@@ -105,6 +125,47 @@ def test_skipped_deselected_and_failing_tests_keep_their_own_outcome(pytester: p
     red = _run(pytester, "test_red.py")
     assert red.ret == pytest.ExitCode.TESTS_FAILED
     assert "never ran" not in red.stdout.str()
+
+
+#: The first test waits for the third. Each part starts with a run of neighbouring tests, so the third stands in the
+#: first test's part, behind it: only a free part that takes it from there lets the first test finish.
+WAITS_FOR_THE_THIRD = """
+import pathlib
+import time
+
+RELEASED = pathlib.Path(__file__).with_name("released")
+
+
+def test_000_waits_for_the_third():
+    deadline = time.monotonic() + 60
+    while not RELEASED.exists():
+        assert time.monotonic() < deadline, "the third test never ran: it waited behind this one in the same part"
+        time.sleep(0.05)
+
+
+def test_001_next_in_line():
+    pass
+
+
+def test_002_releases_the_first():
+    RELEASED.touch()
+"""
+
+#: Tests per part — enough that the default split hands the first part the first three tests in one run.
+TESTS_PER_PART = 12
+
+
+def test_a_free_part_takes_a_test_waiting_behind_a_long_one(pytester: pytest.Pytester) -> None:
+    options = _scaffold_options()
+    parts = int(options[options.index("-n") + 1])
+    total = parts * TESTS_PER_PART
+    quick = "".join(f"\n\ndef test_{n:03d}():\n    pass\n" for n in range(3, total))
+    pytester.makepyfile(test_queue=WAITS_FOR_THE_THIRD + quick)
+
+    result = _run(pytester, *options)
+
+    assert result.ret == pytest.ExitCode.OK, result.stdout.str()[-2000:]
+    result.assert_outcomes(passed=total)
 
 
 WORKER_DATABASE = """
