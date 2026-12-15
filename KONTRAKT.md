@@ -234,7 +234,9 @@ nahradilo. GDPR chráni údaje fyzických osôb, názov firmy a IČO sú obchodn
   `phone`, `iban`, `birth_number`, `ico`, `dic`, `ic_dph`), hodnoty, ktoré dá kód (`known={"person": [...]}`), a všetko,
   čo sa pozná podľa tvaru: rodné číslo s platným dátumom a kontrolou, IBAN s kontrolnými číslicami, e-mail, telefón,
   IČO, DIČ a IČ DPH s pomenovaním, heslo, kľúč či token. Meno, ktoré aplikácia nepozná, sa nájsť nedá — ľudí a firmy
-  dá aplikácia zo svojich tabuliek.
+  dá aplikácia zo svojich tabuliek. Údaj sa nájde v každom zápise (DEV-759): tak, ako je, v JSON (aj s `\u00e1`), v JSON
+  v JSON, v repr Pythonu, a hodnota zo zoznamu aj s inými medzerami, tabulátormi či novými riadkami. Text preto môže
+  kód skladať akokoľvek — značka nahradí celý zápis a JSON ostane platný.
 - **Strážca:** keď po nahradení v otázke chránený údaj ostal, neodíde — `ClaudeFailure` s kódom `protected_data_left`
   a vetou pre človeka.
 - **Výnimka len s dôvodom v kóde:** `kit.ask(..., unprotected="obraz faktúry sa zameniť nedá")` — otázka ide tak, ako
@@ -256,7 +258,8 @@ nahradilo. GDPR chráni údaje fyzických osôb, názov firmy a IČO sú obchodn
   v procese; ďalšia počká `guide.TURN_WAIT_SECONDS`, potom človek dostane vetu „Sprievodca práve odpovedá inému —
   skúste to o chvíľu.“ (`KIT-GUIDE-BUSY`).
 
-Strážia to `server/tests/test_protected_data_never_reaches_claude.py`
+Strážia to `server/tests/test_protected_data_never_reaches_claude.py`,
+`server/tests/test_protected_data_is_found_in_any_spelling.py`
 a `server/tests/test_a_question_to_ai_is_locked_down_and_forgets_its_marks.py`.
 
 ## Dokumenty aplikácie

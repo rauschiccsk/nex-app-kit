@@ -10,6 +10,9 @@ company's name and IČO are a trade secret and confidential by contract — both
   addresses — from its tables or given by its code) and the shapes that say themselves what they are — a birth number
   with a valid date and check, an IBAN with its check digits, an e-mail, a phone number, an IČO, DIČ or IČ DPH named as
   such, a password, a key or a token. A name the app does not know cannot be found — that is the app's list to give.
+  DEV-759: in any spelling a text gives it — as it is, with the backslash escapes JSON or a Python repr write
+  (``Stavebniny \\"DOM\\" s.r.o.``, ``Nov\\u00e1k``, JSON inside JSON), and a listed value with any run of spaces, tabs
+  or line breaks where it has one.
 * :func:`pseudonymize` — every finding becomes a mark like ``[OSOBA-0012]``; the table of marks (mark → value) is in
   the app's database (:class:`DbPseudonyms`) and never leaves. The same value keeps its mark.
 * :func:`restore` / :func:`restore_data` — the marks in Claude's answer back to the values.
@@ -20,10 +23,12 @@ Nothing here logs a value; what is said about a text are kinds and counts.
 
 from __future__ import annotations
 
+import functools
 import re
+import string
 import unicodedata
 import uuid
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol
@@ -69,13 +74,18 @@ KINDS = tuple(LABELS)
 _PRIORITY = (SECRET, PERSON, COMPANY, ADDRESS, IBAN, BIRTH_NUMBER, EMAIL, IC_DPH, ICO, DIC, PHONE)
 #: A listed value shorter than this is no name — „Ján“ alone would replace every Ján.
 MIN_LISTED_LENGTH = 4
+#: DEV-759: how many times the escapes of a text are undone when its protected data is looked for — JSON inside JSON
+#: takes two.
+DECODE_DEPTH = 3
 
 _MARK = re.compile(r"\[?\b(" + "|".join(LABELS.values()) + r")-(\d{4,})\b\]?")
 
 
 @dataclass(frozen=True)
 class Finding:
-    """One protected value in a text: its kind and where it stands (``text[start:end]`` is the value)."""
+    """One protected value in a text: its kind, where it stands (``text[start:end]``) and the value — as the text has
+    it, or with its escapes undone when it stands escaped (DEV-759: ``Stavebniny \\"DOM\\" s.r.o.`` in a JSON text is
+    the value ``Stavebniny "DOM" s.r.o.``)."""
 
     kind: str
     start: int
@@ -207,6 +217,13 @@ def _shaped(text: str) -> list[Finding]:
     return found
 
 
+@functools.lru_cache(maxsize=4096)
+def _needle(value: str) -> re.Pattern[str]:
+    """A listed value as it is looked for: as a whole word, without regard to small letters and diacritics, and with
+    any run of spaces, tabs or line breaks where the value has one — a person's message joins them into one space."""
+    return re.compile(r"(?<!\w)" + r"\s+".join(re.escape(part) for part in _fold(value).split()) + r"(?!\w)")
+
+
 def _listed(text: str, known: Mapping[str, Iterable[str]]) -> list[Finding]:
     """Every whole-word occurrence of a value the app knows — without regard to small letters and diacritics."""
     folded = _fold(text)
@@ -215,22 +232,86 @@ def _listed(text: str, known: Mapping[str, Iterable[str]]) -> list[Finding]:
         if kind not in LABELS:
             raise ValueError(f"unknown kind of protected data {kind!r}; one of {', '.join(KINDS)}")
         for value in {v.strip() for v in values if v and len(v.strip()) >= MIN_LISTED_LENGTH}:
-            needle = re.compile(r"(?<!\w)" + re.escape(_fold(value)) + r"(?!\w)")
-            for m in needle.finditer(folded):
+            for m in _needle(value).finditer(folded):
                 found.append(Finding(kind, m.start(), m.end(), text[m.start() : m.end()]))
     return found
+
+
+#: DEV-759: the escapes JSON and a Python repr write — of one sign, and of a code in so many hex digits.
+_SIMPLE_ESCAPES = {"\\": "\\", '"': '"', "'": "'", "/": "/", "n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f"}
+_CODE_ESCAPES = {"x": 2, "u": 4, "U": 8}
+
+
+def _hex(digits: str, width: int) -> int | None:
+    return int(digits, 16) if len(digits) == width and all(ch in string.hexdigits for ch in digits) else None
+
+
+def _unescape(text: str) -> tuple[str, list[int], list[int]]:
+    """*text* with its backslash escapes undone as JSON and a Python repr write them (a quote, a backslash, ``n``,
+    ``t``, ``u00e1`` and a surrogate pair, ``x41``, ``U0001f600``), and where each of its characters stands in *text*:
+    character ``i`` is ``text[starts[i]:ends[i]]``. A backslash that starts no escape stays as it is."""
+    chars: list[str] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    at = 0
+    while at < len(text):
+        char, end = text[at], at + 1
+        if char == "\\" and at + 1 < len(text):
+            sign = text[at + 1]
+            if sign in _SIMPLE_ESCAPES:
+                char, end = _SIMPLE_ESCAPES[sign], at + 2
+            elif sign in _CODE_ESCAPES:
+                width = _CODE_ESCAPES[sign]
+                after = at + 2 + width
+                code = _hex(text[at + 2 : after], width)
+                if code is not None and 0xD800 <= code < 0xDC00 and text.startswith("\\u", after):
+                    low = _hex(text[after + 2 : after + 6], 4)
+                    if low is not None and 0xDC00 <= low < 0xE000:
+                        code, after = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00), after + 6
+                if code is not None and code <= 0x10FFFF and not 0xD800 <= code < 0xE000:
+                    char, end = chr(code), after
+        chars.append(char)
+        starts.append(at)
+        ends.append(end)
+        at = end
+    return "".join(chars), starts, ends
+
+
+def _decoded(text: str) -> Iterator[tuple[int, str, list[int], list[int]]]:
+    """*text* with its escapes undone once, twice … up to :data:`DECODE_DEPTH` times, while an escape is left to undo:
+    the depth, the decoded text and where each of its characters stands in *text*."""
+    view, starts, ends = text, list(range(len(text))), list(range(1, len(text) + 1))
+    for depth in range(1, DECODE_DEPTH + 1):
+        if "\\" not in view:
+            return
+        decoded, inner_starts, inner_ends = _unescape(view)
+        if decoded == view:
+            return
+        view, starts, ends = decoded, [starts[i] for i in inner_starts], [ends[i - 1] for i in inner_ends]
+        yield depth, view, starts, ends
+
+
+def _found_in(text: str, known: Mapping[str, Iterable[str]] | None) -> list[Finding]:
+    return _shaped(text) + (_listed(text, known) if known else [])
 
 
 def find(text: str, known: Mapping[str, Iterable[str]] | None = None) -> list[Finding]:
     """What is protected in *text*, in its order, never two findings over one place. *known* — the values the app
     knows by kind (``{"person": [...], "company": [...]}``): its people, companies, addresses, or any other value of a
-    kind it wants replaced for sure."""
-    found = _shaped(text) + (_listed(text, known) if known else [])
+    kind it wants replaced for sure.
+
+    DEV-759: looked for also in *text* with its escapes undone (:func:`_decoded`) — a value a JSON text or a repr writes
+    escaped is found where it stands in *text*, with its value as it is; of one place found both ways, the value with
+    its escapes undone wins."""
+    found = [(finding, 0) for finding in _found_in(text, known)]
+    for depth, view, starts, ends in _decoded(text):
+        for f in _found_in(view, known):
+            found.append((Finding(f.kind, starts[f.start], ends[f.end - 1], f.value), depth))
     # a mark is no value — „heslo: [HESLO-0009]“ after the replacement is not a password left behind
-    found = [f for f in found if not _MARK.fullmatch(f.value)]
-    found.sort(key=lambda f: (f.start, -(f.end - f.start), _PRIORITY.index(f.kind)))
+    found = [(f, depth) for f, depth in found if not _MARK.fullmatch(f.value)]
+    found.sort(key=lambda one: (one[0].start, -(one[0].end - one[0].start), _PRIORITY.index(one[0].kind), -one[1]))
     kept: list[Finding] = []
-    for finding in found:
+    for finding, _depth in found:
         if kept and finding.start < kept[-1].end:
             continue
         kept.append(finding)

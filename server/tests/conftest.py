@@ -85,9 +85,16 @@ class Clock:
 
 
 def manifest(
-    auth: str = "password", ai: bool = False, languages: list[str] | None = None, web: bool = False, guide: bool = True
+    auth: str = "password",
+    ai: bool = False,
+    languages: list[str] | None = None,
+    web: bool = False,
+    guide: bool = True,
+    protected: list[dict] | None = None,
 ):
     data = {"template": "nsv-standard", "name": "NEX Skúška", "initials": "NS", "auth": auth}
+    if protected is not None:
+        data["protected"] = protected
     if web:
         data["web"] = True
     if not guide:
@@ -210,6 +217,7 @@ def make_app(factory: sessionmaker) -> Callable[..., App]:
         server_messages: dict | None = None,
         web: bool = False,
         guide: bool = True,
+        protected: list[dict] | None = None,
     ) -> App:
         clock = Clock()
         fake = FakeManager() if auth == "manager" else None
@@ -226,7 +234,7 @@ def make_app(factory: sessionmaker) -> Callable[..., App]:
             else None
         )
         kit = AppKit(
-            manifest=manifest(auth, ai, languages, web, guide),
+            manifest=manifest(auth, ai, languages, web, guide, protected),
             version="1.2.3",
             session_factory=factory,
             settings=settings,

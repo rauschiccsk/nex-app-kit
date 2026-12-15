@@ -7,6 +7,17 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.38.1
+- `[oprava]` **Chránený údaj sa nájde v každom zápise — aj v JSON, v repr a s inými medzerami** (DEV-759). Audítor
+  NEX Inbox 2.3.0 zistil, že Sprievodca poslal AI celé meno dodávateľa `Stavebniny "DOM" s.r.o.`: katalóg ide do otázky
+  ako JSON, kde meno stojí ako `Stavebniny \"DOM\" s.r.o.`, a ochrana hľadala meno len tak, ako je. Rovnako aj strážca
+  „chránený údaj ostal“, preto otázku pustil. Rovnaký slepý bod mal cieľ človeka vložený cez `!r`, tabulátor či nový
+  riadok v hodnote a správa človeka so spojenými medzerami. `protected.find` teraz hľadá aj v texte so zrušenými
+  únikovými sekvenciami, ako ich píše JSON a repr Pythonu (`\"`, `\\`, `\n`, `\u00e1` aj dvojica pre smajlík, JSON
+  v JSON — najviac tri vrstvy), a hodnotu zo zoznamu nájde s ľubovoľnými medzerami, tabulátormi či novými riadkami tam,
+  kde ich má. Značka nesie hodnotu tak, ako je: jedna firma má jednu značku a odpoveď sa vráti presne s jej menom.
+  Platí pre Sprievodcu aj pre vlastné otázky aplikácie cez `kit.ask`; aplikácii stačí povýšiť na 0.38.1.
+
 ## v0.38.0
 - `[oprava]` **Relácie ukazujú len, kto je naozaj prihlásený** (DEV-753). V UAT MÁGERSTAV (NEX Inbox 2.2.0) bolo
   14.12.2026 v Nastavenia → Relácie 20 riadkov, z nich 18 dávno skončených: šablóna mazala skončenú reláciu, až keď sa
