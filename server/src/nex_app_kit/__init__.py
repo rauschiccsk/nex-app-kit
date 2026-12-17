@@ -1,5 +1,6 @@
 """nex-app-kit — the server of the ICC app template (DEV-250, DEV-252). See ``kit.py`` for how an app mounts it."""
 
+from . import constraints
 from .background import BackgroundWork, BackgroundWorkState
 from .conversations import conversation_routes
 from .errors import KitError, request_language
@@ -13,6 +14,9 @@ from .models import KitBase, User
 from .passwords import PASSWORD_MIN_LENGTH
 from .sessions import AccountChanged, AccountEvent
 from .system_settings import KIT_SETTINGS, SettingChanged, SettingDefinition, SystemSettings
+
+# DEV-785 — every engine of an app on the kit reports a broken constraint as IntegrityError, on pg8000 too.
+constraints.install()
 
 __all__ = [
     "ADMIN_USERNAME",

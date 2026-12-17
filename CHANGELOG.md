@@ -7,6 +7,19 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.40.2
+- `[oprava]` **Porušenie obmedzenia databázy je pri každom ovládači `IntegrityError`, aj pri pg8000** (DEV-785).
+  Orthodox Register 0.2.0: zmazanie správcu, na ktorého ukazuje záznam aplikácie (cudzí kľúč na `kit_users`),
+  skončilo chybou servera namiesto vety 409 `KIT-USER-IN-USE`. Ovládač pg8000, ktorý používajú všetky aplikácie na
+  šablóne, hlási ako `IntegrityError` len porušenie unikátnosti (SQLSTATE 23505). Cudzí kľúč (23503), CHECK
+  (23514), NOT NULL (23502) a vylúčenie (23P01) hlási ako `ProgrammingError`, takže `except IntegrityError`
+  v šablóne aj v aplikáciách ich nezachytilo. Šablóna teraz pri načítaní nastaví každé pripojenie v procese tak, aby
+  celú triedu SQLSTATE 23 hlásilo ako `IntegrityError` (`nex_app_kit.constraints`). Pôvodná chyba ovládača ostane
+  v `orig` a kód SQLSTATE vráti `constraints.sqlstate(...)`. Ostatné chyby databázy ostávajú, aké sú. Skúšky
+  servera šablóny bežia odteraz na pg8000 ako aplikácie, doteraz bežali na psycopg a chybu vidieť nemohli.
+  Aplikácia, ktorá to obchádzala cez `DBAPIError` a SQLSTATE, funguje ďalej. Skúška, ktorá pri porušení CHECK
+  čakala `ProgrammingError`, teraz dostane `IntegrityError`, teda podtriedu `DBAPIError`. Aplikácii stačí povýšiť.
+
 ## v0.40.1
 - `[oprava]` **Ochrana údajov pred AI aj pri ~100 000 chránených hodnotách za zlomok sekundy** (DEV-784). Orthodox
   Register 0.2.0: pri 50 000 záznamoch so 17 chránenými stĺpcami (~100 000 odlišných hodnôt) trvala otázka

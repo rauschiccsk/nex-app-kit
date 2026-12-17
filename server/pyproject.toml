@@ -1,6 +1,6 @@
 [project]
 name = "nex-app-kit"
-version = "0.40.1"
+version = "0.40.2"
 description = "Server of the ICC app template: login, own account, users, sessions, system and agent settings, release notes, getting started and per-user layout (nex-app-kit)."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -19,6 +19,7 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pytest-xdist>=3.6",
+    "pg8000>=1.31",  # DEV-785 — the driver of every app on the kit; the tests run on it
     "psycopg[binary]>=3.2",
     "ruff>=0.6",
 ]

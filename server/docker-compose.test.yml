@@ -21,7 +21,9 @@ services:
       context: ..
       dockerfile: server/Dockerfile.test
     environment:
-      KIT_TEST_DATABASE_URL: postgresql+psycopg://kit:kit@db:5432/kit
+      # DEV-785 — pg8000, the driver every app on the kit runs with (scaffold/nsv-standard/backend/pyproject.toml);
+      # psycopg hid that pg8000 reports a broken constraint as ProgrammingError, not IntegrityError.
+      KIT_TEST_DATABASE_URL: postgresql+pg8000://kit:kit@db:5432/kit
     depends_on:
       db:
         condition: service_healthy
