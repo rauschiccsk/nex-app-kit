@@ -218,9 +218,12 @@ export function previewHandlers(options: PreviewOptions): HttpHandler[] {
     listSessions: () => json([session]),
     revokeSession: () => noContent(),
     listSystemSettings: () => json(settings.map(saidIn)),
+    // DEV-779 — as the server: the default value saved back is the default again, with nobody's change on it.
     updateSystemSetting: ({ params, body }) => {
       const row = settings.find((s) => s.key === params.key) ?? settings[0];
-      return json({ ...(row && saidIn(row)), value: (body as { value: string }).value, is_default: false, updated_at: NOW, updated_by_username: me.username });
+      const value = (body as { value: string }).value.trim();
+      if (row && value === row.value) return json({ ...saidIn(row), is_default: true, updated_at: null, updated_by_username: null });
+      return json({ ...(row && saidIn(row)), value, is_default: false, updated_at: NOW, updated_by_username: me.username });
     },
     listAgentSettings: () => json(roles.map((r) => agents[r.id])),
     listAgentModels: () =>

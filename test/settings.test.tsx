@@ -65,6 +65,28 @@ describe("Systém", () => {
     expect(screen.getByText("Hľadanie")).toBeInTheDocument();
   });
 
+  // DEV-779 — UAT NEX DualBook 17.12.2026: the interval put from 15 to 16 and back to 15 stayed „zmenené“ for good.
+  it("a setting saved back to its default says „predvolené“ again, as the server says", async () => {
+    const changed = { ...SETTING, value: "50", is_default: false, updated_by_username: "dedo", updated_at: "2026-12-17T12:34:00Z" };
+    renderApp({
+      path: "/settings",
+      user: ADMIN,
+      answers: {
+        "GET /system-settings": [changed],
+        "PATCH /system-settings/search_limit": { ...SETTING, value: "20", is_default: true },
+      },
+    });
+
+    const row = (await screen.findByText("Počet výsledkov")).closest("[data-state]") as HTMLElement;
+    expect(row).toHaveAttribute("data-state", "changed");
+    fireEvent.change(within(row).getByRole("spinbutton"), { target: { value: "20" } });
+    fireEvent.click(within(row).getByRole("button", { name: "Uložiť" }));
+
+    await waitFor(() => expect(row).toHaveAttribute("data-state", "default"));
+    expect(within(row).getByText("predvolené")).toBeInTheDocument();
+    expect(within(row).queryByText(/dedo/)).not.toBeInTheDocument();
+  });
+
   // DEV-257: a setting the server offers choices for is a choice — NEX Knowledge's group of statutory persons.
   it("a setting with the server's offer is a choice among it", async () => {
     renderApp({

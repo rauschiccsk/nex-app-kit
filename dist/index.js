@@ -242,6 +242,30 @@ function dropOpener(win = window) {
   } catch {
   }
 }
+var REOPEN = "nex-app-reopen";
+var REOPENED = "nex-app-reopened";
+function answerReopen(win, event) {
+  const data = event.data;
+  if (!data || typeof data !== "object" || data.kind !== REOPEN || typeof data.url !== "string") return;
+  let url;
+  try {
+    url = new URL(data.url, win.location.href);
+  } catch {
+    return;
+  }
+  if (url.origin !== win.location.origin) return;
+  const source = event.source;
+  try {
+    source?.postMessage?.({ kind: REOPENED, url: data.url }, event.origin);
+  } catch {
+  }
+  win.location.assign(data.url);
+}
+function followReopen(win = window) {
+  const onMessage = (event) => answerReopen(win, event);
+  win.addEventListener("message", onMessage);
+  return () => win.removeEventListener("message", onMessage);
+}
 
 // src/frame/layoutStore.ts
 import { createStore } from "zustand/vanilla";
@@ -2291,6 +2315,7 @@ function TemplateApp({ manifest, client, frontendVersion, overview, children }) 
   useInstallationWindow(manifest.name, installation);
   useEffect12(() => rememberLaunchWindow(), []);
   useEffect12(() => dropOpener(), []);
+  useEffect12(() => followReopen(), []);
   const [layout] = useState12(() => createLayoutStore(api));
   const [session, setSession] = useState12({ kind: "loading" });
   const ask = useCallback5(() => {
@@ -2416,6 +2441,7 @@ function WebApp({ manifest, client, home, children }) {
   const api = useMemo7(() => createStandardApi(client ?? defaultClient()), [client]);
   const messages = useMemo7(() => mergeMessages(manifest.messages), [manifest]);
   useEffect13(() => dropOpener(), []);
+  useEffect13(() => followReopen(), []);
   const walkStarts = useMemo7(() => webPlaces(manifest).map((place) => place.path), [manifest]);
   const [account, setAccount] = useState13(void 0);
   useEffect13(() => {
@@ -2572,18 +2598,19 @@ function RegisterPage({ manifest, api }) {
 
 // src/screens/KitPage.tsx
 import { useEffect as useEffect14 } from "react";
-import { useLocation as useLocation5, useNavigate as useNavigate4 } from "react-router-dom";
+import { useLocation as useLocation5, useNavigate as useNavigate4, useNavigationType } from "react-router-dom";
 import { Page as Page4 } from "nex-shared";
 
 // src/screens/navHistory.ts
 import { create as create2 } from "zustand";
 var useNavHistory = create2((set) => ({
   stack: [],
-  visit: (screen, startsWalk) => set(({ stack }) => {
+  visit: (screen, startsWalk, replaces = false) => set(({ stack }) => {
     if (startsWalk) return { stack: [screen] };
-    const at = stack.findIndex((s) => s.pathname === screen.pathname);
-    if (at >= 0) return { stack: [...stack.slice(0, at), screen] };
-    return { stack: [...stack, screen] };
+    const walk = replaces && stack.length > 0 ? stack.slice(0, -1) : stack;
+    const at = walk.findIndex((s) => s.pathname === screen.pathname);
+    if (at >= 0) return { stack: [...walk.slice(0, at), screen] };
+    return { stack: [...walk, screen] };
   })
 }));
 
@@ -2593,12 +2620,13 @@ function KitBackLink({ label }) {
   const t = useKitT();
   const location = useLocation5();
   const navigate = useNavigate4();
+  const navigation = useNavigationType();
   const { stack, visit } = useNavHistory();
   const path = `${location.pathname}${location.search}`;
   const starts = useWalkStarts();
   useEffect14(() => {
-    visit({ pathname: location.pathname, path, label }, starts.has(location.pathname));
-  }, [location.pathname, path, label, starts, visit]);
+    visit({ pathname: location.pathname, path, label }, starts.has(location.pathname), navigation === "REPLACE");
+  }, [location.pathname, path, label, starts, visit, navigation]);
   const at = stack.findIndex((s) => s.pathname === location.pathname);
   const previous = at > 0 ? stack[at - 1] : null;
   if (!previous) return null;

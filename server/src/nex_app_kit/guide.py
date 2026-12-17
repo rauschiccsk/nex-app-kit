@@ -263,7 +263,9 @@ def build_guide_router(kit: AppKit) -> APIRouter:
                 forget_marks=True,
             )
         except claude.ClaudeFailure as exc:
-            raise KitError(503, "KIT-GUIDE-CLAUDE", exc.key, params=exc.params) from None
+            # DEV-768 — without the subscription the person reads about Sprievodca, not ICC's code (the log has it).
+            key = "kit.server.guide.unavailable" if exc.code in claude.SUBSCRIPTION_CODES else exc.key
+            raise KitError(503, "KIT-GUIDE-CLAUDE", key, params=exc.params) from None
         finally:
             _turns.release()
         return answer.data if isinstance(answer.data, dict) else {}

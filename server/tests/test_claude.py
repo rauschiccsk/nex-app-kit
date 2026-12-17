@@ -100,9 +100,9 @@ def test_without_the_code_nothing_runs_and_the_sentence_says_where_it_goes(fake,
         claude.ask("x")
 
     assert failure.value.code == claude.TOKEN_MISSING
+    # DEV-768 — the person reads what it means for them and what to do; what ICC does is in the log (below).
     assert failure.value.sentence() == (
-        "Ročný kód predplatného Claude nie je zadaný. Správca ho zadá pri zákazníkovi v kokpite a aplikáciu nasadí "
-        "znova."
+        "Funkcie s AI sú teraz nedostupné — ostatné časti aplikácie fungujú ďalej. Nahláste to správcovi aplikácie."
     )
     assert record == {}, "nothing ran"
 
@@ -114,7 +114,53 @@ def test_a_refused_code_is_said_as_refused_in_the_persons_language(fake):
         claude.ask("x")
 
     assert failure.value.code == claude.TOKEN_REJECTED
-    assert failure.value.sentence("en").startswith("Claude refused the yearly subscription code")
+    assert failure.value.sentence("en") == (
+        "AI features are unavailable right now — the rest of the app works on. Report it to the app's administrator."
+    )
+    assert failure.value.sentence("hu") == (
+        "Az MI-funkciók most nem érhetők el — az alkalmazás többi része tovább működik. Jelezze az alkalmazás "
+        "rendszergazdájának."
+    )
+
+
+@pytest.mark.parametrize(
+    ("result", "variable_value", "said"),
+    [
+        (OK, " ", "the yearly Claude subscription code is not set"),
+        (REJECTED, None, "Claude refused the yearly subscription code"),
+    ],
+)
+def test_what_icc_does_about_the_code_is_in_the_log_not_in_the_persons_sentence(
+    fake, monkeypatch, caplog, result, variable_value, said
+):
+    """DEV-768 — Orthodox Typikon 1.3.0: a priest read „Správca zadá nový pri zákazníkovi v kokpite…“."""
+    fake(result, exit_code=0 if result is OK else 1)
+    if variable_value is not None:
+        monkeypatch.setenv(claude.TOKEN_VARIABLE, variable_value)
+
+    with caplog.at_level("WARNING", logger="nex_app_kit.claude"), pytest.raises(claude.ClaudeFailure):
+        claude.ask("x")
+
+    [record] = [r for r in caplog.records if r.name == "nex_app_kit.claude"]
+    assert f"{said} — ICC enters a new one at the customer in NEX Studio Visual and deploys the app again" in (
+        record.getMessage()
+    )
+    assert "the-yearly-code" not in record.getMessage()
+
+
+def test_no_sentence_a_person_reads_sends_them_to_the_cockpit():
+    """DEV-768 — the cockpit, deploying and the subscription code are ICC's; the customer's people have none of them."""
+    import json
+    from importlib import resources
+
+    locales = resources.files("nex_app_kit") / "locales"
+    found = [
+        f"{name}: {key}"
+        for name in ("sk.json", "hu.json", "en.json")
+        for key, sentence in json.loads((locales / name).read_text(encoding="utf-8")).items()
+        if any(word in sentence.lower() for word in ("kokpit", "cockpit", "vezérlőpult", "nasad", "telepít", "deploy"))
+    ]
+    assert found == []
 
 
 @pytest.mark.parametrize(
@@ -171,7 +217,7 @@ def test_check_says_ok_with_the_model_or_the_sentence(fake):
     fake(REJECTED, exit_code=1)
     status = claude.check("hu")
     assert (status.state, status.model) == (claude.TOKEN_REJECTED, None)
-    assert status.sentence.startswith("A Claude elutasította")
+    assert status.sentence.startswith("Az MI-funkciók most nem érhetők el")  # DEV-768: the person's sentence
 
 
 # ── DEV-490: the model of the asked family — never the helper listed first, never a quiet substitute ───────────────

@@ -14,17 +14,20 @@ export interface VisitedScreen {
 interface NavHistory {
   stack: VisitedScreen[];
   /** A screen shown; a left-panel entry (``startsWalk``) begins a new walk, and a screen already on the walk (the way
-   *  back) forgets what came after it. */
-  visit: (screen: VisitedScreen, startsWalk: boolean) => void;
+   *  back) forgets what came after it. DEV-783 — a screen that ``replaces`` the one before it (the app navigated with
+   *  ``{ replace: true }``: a saved form going on to the saved item) takes that screen's step, so the way back leads
+   *  where the person came from, not to a screen the browser no longer has. */
+  visit: (screen: VisitedScreen, startsWalk: boolean, replaces?: boolean) => void;
 }
 
 export const useNavHistory = create<NavHistory>((set) => ({
   stack: [],
-  visit: (screen, startsWalk) =>
+  visit: (screen, startsWalk, replaces = false) =>
     set(({ stack }) => {
       if (startsWalk) return { stack: [screen] };
-      const at = stack.findIndex((s) => s.pathname === screen.pathname);
-      if (at >= 0) return { stack: [...stack.slice(0, at), screen] };
-      return { stack: [...stack, screen] };
+      const walk = replaces && stack.length > 0 ? stack.slice(0, -1) : stack;
+      const at = walk.findIndex((s) => s.pathname === screen.pathname);
+      if (at >= 0) return { stack: [...walk.slice(0, at), screen] };
+      return { stack: [...walk, screen] };
     }),
 }));

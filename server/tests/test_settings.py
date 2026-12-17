@@ -73,6 +73,46 @@ def test_an_admin_changes_a_setting_and_the_app_reads_it_at_once(make_app):
     assert app.kit.settings.get_int("search_limit") == 50
 
 
+def _stored(app, key: str) -> list:
+    with app.factory() as db:
+        return db.execute(text("SELECT value FROM kit_system_settings WHERE key = :key"), {"key": key}).all()
+
+
+def test_a_setting_put_back_to_its_default_is_the_default_again(make_app):
+    """DEV-779 — UAT NEX DualBook 17.12.2026: the interval put back from 16 to 15 stayed „zmenené — dedo“."""
+    told = []
+    app = as_admin(
+        make_app, settings=(LIMIT,), on_setting_change=lambda db, key, old, new, user: told.append((old, new))
+    )
+    app.client.patch("/api/v1/system-settings/search_limit", json={"value": "50"})
+
+    body = app.client.patch("/api/v1/system-settings/search_limit", json={"value": " 20 "}).json()
+
+    said = (body["value"], body["is_default"], body["updated_at"], body["updated_by_username"])
+    assert said == ("20", True, None, None)
+    assert _stored(app, "search_limit") == []
+    listed = next(r for r in app.client.get("/api/v1/system-settings").json() if r["key"] == "search_limit")
+    assert (listed["value"], listed["is_default"]) == ("20", True)
+    assert told == [("20", "50"), ("50", "20")]  # the app still records who put it back
+    assert app.kit.settings.get_int("search_limit") == 20
+
+
+def test_a_setting_saved_with_its_default_before_the_fix_reads_as_the_default(make_app):
+    """DEV-779 — a row an older kit kept with the default value reads as the default; the data stays as it is."""
+    app = as_admin(make_app, settings=(LIMIT, SCORE))
+    with app.factory() as db:
+        db.execute(
+            text("INSERT INTO kit_system_settings (key, value) VALUES ('search_limit', '20'), ('search_score', '0.5')")
+        )
+        db.commit()
+
+    rows = {r["key"]: r for r in app.client.get("/api/v1/system-settings").json()}
+
+    assert (rows["search_limit"]["value"], rows["search_limit"]["is_default"]) == ("20", True)
+    assert (rows["search_score"]["value"], rows["search_score"]["is_default"]) == ("0.5", False)
+    assert _stored(app, "search_limit") == [("20",)]
+
+
 @pytest.mark.parametrize(
     "definition,value,sentence",
     [

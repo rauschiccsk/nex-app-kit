@@ -223,6 +223,18 @@ def test_claude_out_of_reach_is_said_not_crashed(signed_in, monkeypatch):
     assert (r.status_code, r.json()["code"]) == (503, "KIT-GUIDE-CLAUDE")
 
 
+@pytest.mark.parametrize("code", [claude.TOKEN_MISSING, claude.TOKEN_REJECTED])
+def test_without_the_subscription_the_guide_says_it_is_out_and_the_rest_works(signed_in, monkeypatch, code):
+    """DEV-768 — Orthodox Typikon 1.3.0: the person reads about Sprievodca, not about ICC's subscription code."""
+    monkeypatch.setattr(claude, "ask", FakeClaude(claude.ClaudeFailure(code, "")))
+    r = ask(signed_in)
+    assert (r.status_code, r.json()["code"], r.json()["detail"]) == (
+        503,
+        "KIT-GUIDE-CLAUDE",
+        "Sprievodca je teraz nedostupný — ostatné časti aplikácie fungujú ďalej. Nahláste to správcovi aplikácie.",
+    )
+
+
 def planned(app, monkeypatch, *more) -> str:
     monkeypatch.setattr(claude, "ask", FakeClaude({"kind": "plan", "text": "ok", "steps": PATH}, *more))
     return ask(app).json()["session_id"]

@@ -26,6 +26,19 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe("preview answers", () => {
+  // DEV-779 — the preview answers as the server: a setting saved with its default value is the default again.
+  it("a setting saved back to its default is the default again, another value is a change", async () => {
+    server.use(...previewHandlers({ manifest: APP }));
+    const idle = (await api.listSystemSettings()).find((s) => s.key === "auth_session_idle_minutes");
+    if (!idle) throw new Error("the kit's own setting is missing from the preview");
+
+    const changed = await api.updateSystemSetting("auth_session_idle_minutes", "60");
+    const back = await api.updateSystemSetting("auth_session_idle_minutes", ` ${idle.value} `);
+
+    expect([changed.value, changed.is_default]).toEqual(["60", false]);
+    expect([back.value, back.is_default, back.updated_at, back.updated_by_username]).toEqual([idle.value, true, null, null]);
+  });
+
   it("every route the frame calls in this app has an answer", async () => {
     server.use(...previewHandlers({ manifest: APP }));
 

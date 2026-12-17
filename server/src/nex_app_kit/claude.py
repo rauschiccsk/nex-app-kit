@@ -66,6 +66,15 @@ REQUEST_REFUSED = "request_refused"
 #: DEV-707: protected data stayed in the question after its values were replaced by marks — it is not sent.
 PROTECTED_DATA_LEFT = "protected_data_left"
 
+#: DEV-768 — the failures only ICC can mend: the person reads that AI is out and the rest works; what ICC does goes to
+#: the log (Orthodox Typikon 1.3.0: a priest would have read „Správca zadá nový pri zákazníkovi v kokpite…“).
+SUBSCRIPTION_CODES = frozenset({TOKEN_MISSING, TOKEN_REJECTED})
+_FOR_ICC = {
+    TOKEN_MISSING: "the yearly Claude subscription code is not set",
+    TOKEN_REJECTED: "Claude refused the yearly subscription code",
+}
+_ICC_DOES = "ICC enters a new one at the customer in NEX Studio Visual and deploys the app again"
+
 _SENTENCES = {
     TOKEN_MISSING: "kit.server.claudeTokenMissing",
     TOKEN_REJECTED: "kit.server.claudeTokenRejected",
@@ -246,7 +255,17 @@ def ask(
     try:
         return _ask(prompt, family=family, effort=effort, system=system, schema=schema, images=images, timeout=timeout)
     except ClaudeFailure as failure:
-        logger.warning("Claude turn (%s) failed: %s — %s", family, failure.code, failure.detail)
+        if failure.code in _FOR_ICC:
+            logger.warning(
+                "Claude turn (%s) failed: %s — %s — %s: %s",
+                family,
+                failure.code,
+                _FOR_ICC[failure.code],
+                _ICC_DOES,
+                failure.detail,
+            )
+        else:
+            logger.warning("Claude turn (%s) failed: %s — %s", family, failure.code, failure.detail)
         raise
 
 

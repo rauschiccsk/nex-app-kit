@@ -39,8 +39,8 @@ var en_default = {
   "kit.server.claudeLimit": "The Claude subscription has reached its limit. Try again later.",
   "kit.server.claudeModelUnavailable": "The application's Claude Code does not know the Claude {family} model. Choose another model in Settings or update the application.",
   "kit.server.claudeTimeout": "Claude did not answer within {seconds} s. Try again.",
-  "kit.server.claudeTokenMissing": "The yearly Claude subscription code is not set. The administrator enters it at the customer in the cockpit and deploys the app again.",
-  "kit.server.claudeTokenRejected": "Claude refused the yearly subscription code \u2014 it is invalid or revoked. The administrator enters a new one at the customer in the cockpit and deploys the app again.",
+  "kit.server.claudeTokenMissing": "AI features are unavailable right now \u2014 the rest of the app works on. Report it to the app's administrator.",
+  "kit.server.claudeTokenRejected": "AI features are unavailable right now \u2014 the rest of the app works on. Report it to the app's administrator.",
   "kit.server.claudeUnavailable": "Claude is not available right now. Try again in a moment.",
   "kit.server.claudeRequestRefused": "Claude refused the app's request \u2014 it is an error of the app and trying again will not help. Report it to the administrator.",
   "kit.server.claudeProtectedDataLeft": "The question for AI held protected data that could not be replaced \u2014 it was not sent. Report it to the administrator.",
@@ -111,6 +111,7 @@ var en_default = {
   "kit.setting.maxHours.label": "Longest sign-in",
   "kit.setting.maxHours.unit": "hours",
   "kit.server.guide.busy": "Sprievodca is answering someone else \u2014 try again in a moment.",
+  "kit.server.guide.unavailable": "Sprievodca is unavailable right now \u2014 the rest of the app works on. Report it to the app's administrator.",
   "kit.server.guide.empty": "Write what you want to do.",
   "kit.server.guide.sessionNotFound": "There is no such conversation with Sprievodca.",
   "kit.server.guide.notGuiding": "This conversation with Sprievodca has ended.",
@@ -130,8 +131,8 @@ var hu_default = {
   "kit.server.claudeLimit": "A Claude-el\u0151fizet\xE9s el\xE9rte a korl\xE1tj\xE1t. Pr\xF3b\xE1lja \xFAjra k\xE9s\u0151bb.",
   "kit.server.claudeModelUnavailable": "Az alkalmaz\xE1sban l\xE9v\u0151 Claude Code eszk\xF6z nem ismeri a Claude {family} modellt. V\xE1lasszon m\xE1sik modellt a Be\xE1ll\xEDt\xE1sokban, vagy friss\xEDtse az alkalmaz\xE1st.",
   "kit.server.claudeTimeout": "A Claude {seconds} m\xE1sodpercen bel\xFCl nem v\xE1laszolt. Pr\xF3b\xE1lja \xFAjra.",
-  "kit.server.claudeTokenMissing": "A Claude-el\u0151fizet\xE9s \xE9ves k\xF3dja nincs megadva. A rendszergazda a vez\xE9rl\u0151pulton az \xFCgyf\xE9ln\xE9l adja meg, majd \xFAjra telep\xEDti az alkalmaz\xE1st.",
-  "kit.server.claudeTokenRejected": "A Claude elutas\xEDtotta az el\u0151fizet\xE9s \xE9ves k\xF3dj\xE1t \u2014 \xE9rv\xE9nytelen vagy visszavont\xE1k. A rendszergazda a vez\xE9rl\u0151pulton az \xFCgyf\xE9ln\xE9l ad meg \xFAjat, majd \xFAjra telep\xEDti az alkalmaz\xE1st.",
+  "kit.server.claudeTokenMissing": "Az MI-funkci\xF3k most nem \xE9rhet\u0151k el \u2014 az alkalmaz\xE1s t\xF6bbi r\xE9sze tov\xE1bb m\u0171k\xF6dik. Jelezze az alkalmaz\xE1s rendszergazd\xE1j\xE1nak.",
+  "kit.server.claudeTokenRejected": "Az MI-funkci\xF3k most nem \xE9rhet\u0151k el \u2014 az alkalmaz\xE1s t\xF6bbi r\xE9sze tov\xE1bb m\u0171k\xF6dik. Jelezze az alkalmaz\xE1s rendszergazd\xE1j\xE1nak.",
   "kit.server.claudeUnavailable": "A Claude most nem \xE9rhet\u0151 el. Pr\xF3b\xE1lja \xFAjra egy kis id\u0151 m\xFAlva.",
   "kit.server.claudeRequestRefused": "A Claude elutas\xEDtotta az alkalmaz\xE1s k\xE9r\xE9s\xE9t \u2014 ez az alkalmaz\xE1s hib\xE1ja, az ism\xE9tl\xE9s nem seg\xEDt. Jelentse a rendszergazd\xE1nak.",
   "kit.server.claudeProtectedDataLeft": "Az AI-nak sz\xE1nt k\xE9rd\xE9s olyan v\xE9dett adatokat tartalmazott, amelyeket nem siker\xFClt helyettes\xEDteni \u2014 nem lett elk\xFCldve. Jelentse a rendszergazd\xE1nak.",
@@ -202,6 +203,7 @@ var hu_default = {
   "kit.setting.maxHours.label": "Leghosszabb bejelentkez\xE9s",
   "kit.setting.maxHours.unit": "\xF3ra",
   "kit.server.guide.busy": "A Kalauz \xE9ppen m\xE1snak v\xE1laszol \u2014 pr\xF3b\xE1lja \xFAjra egy kicsit k\xE9s\u0151bb.",
+  "kit.server.guide.unavailable": "A Kalauz most nem \xE9rhet\u0151 el \u2014 az alkalmaz\xE1s t\xF6bbi r\xE9sze tov\xE1bb m\u0171k\xF6dik. Jelezze az alkalmaz\xE1s rendszergazd\xE1j\xE1nak.",
   "kit.server.guide.empty": "\xCDrja meg, mit szeretne tenni.",
   "kit.server.guide.sessionNotFound": "Ilyen besz\xE9lget\xE9s a Kalauzzal nem l\xE9tezik.",
   "kit.server.guide.notGuiding": "Ez a besz\xE9lget\xE9s a Kalauzzal m\xE1r v\xE9get \xE9rt.",
@@ -221,8 +223,8 @@ var sk_default = {
   "kit.server.claudeLimit": "Predplatn\xE9 Claude vy\u010Derpalo svoj limit. Sk\xFAste to znova nesk\xF4r.",
   "kit.server.claudeModelUnavailable": "N\xE1stroj Claude Code v aplik\xE1cii nepozn\xE1 model Claude {family}. Zvo\u013Ete v Nastaveniach in\xFD model alebo aplik\xE1ciu aktualizujte.",
   "kit.server.claudeTimeout": "Claude neodpovedal do {seconds} s. Sk\xFAste to znova.",
-  "kit.server.claudeTokenMissing": "Ro\u010Dn\xFD k\xF3d predplatn\xE9ho Claude nie je zadan\xFD. Spr\xE1vca ho zad\xE1 pri z\xE1kazn\xEDkovi v kokpite a aplik\xE1ciu nasad\xED znova.",
-  "kit.server.claudeTokenRejected": "Claude odmietol ro\u010Dn\xFD k\xF3d predplatn\xE9ho \u2014 je neplatn\xFD alebo zru\u0161en\xFD. Spr\xE1vca zad\xE1 nov\xFD pri z\xE1kazn\xEDkovi v kokpite a aplik\xE1ciu nasad\xED znova.",
+  "kit.server.claudeTokenMissing": "Funkcie s AI s\xFA teraz nedostupn\xE9 \u2014 ostatn\xE9 \u010Dasti aplik\xE1cie funguj\xFA \u010Falej. Nahl\xE1ste to spr\xE1vcovi aplik\xE1cie.",
+  "kit.server.claudeTokenRejected": "Funkcie s AI s\xFA teraz nedostupn\xE9 \u2014 ostatn\xE9 \u010Dasti aplik\xE1cie funguj\xFA \u010Falej. Nahl\xE1ste to spr\xE1vcovi aplik\xE1cie.",
   "kit.server.claudeUnavailable": "Claude teraz nie je dostupn\xFD. Sk\xFAste to znova o chv\xED\u013Eu.",
   "kit.server.claudeRequestRefused": "Claude odmietol po\u017Eiadavku aplik\xE1cie \u2014 je to chyba aplik\xE1cie a opakovanie nepom\xF4\u017Ee. Nahl\xE1ste ju spr\xE1vcovi.",
   "kit.server.claudeProtectedDataLeft": "Ot\xE1zka pre AI obsahovala chr\xE1nen\xE9 \xFAdaje, ktor\xE9 sa nepodarilo nahradi\u0165 \u2014 neodoslala sa. Nahl\xE1ste to spr\xE1vcovi.",
@@ -293,6 +295,7 @@ var sk_default = {
   "kit.setting.maxHours.label": "Najdlh\u0161ie prihl\xE1senie",
   "kit.setting.maxHours.unit": "hod\xEDn",
   "kit.server.guide.busy": "Sprievodca pr\xE1ve odpoved\xE1 in\xE9mu \u2014 sk\xFAste to o chv\xED\u013Eu.",
+  "kit.server.guide.unavailable": "Sprievodca je teraz nedostupn\xFD \u2014 ostatn\xE9 \u010Dasti aplik\xE1cie funguj\xFA \u010Falej. Nahl\xE1ste to spr\xE1vcovi aplik\xE1cie.",
   "kit.server.guide.empty": "Nap\xED\u0161te, \u010Do chcete urobi\u0165.",
   "kit.server.guide.sessionNotFound": "Tak\xFDto rozhovor so Sprievodcom neexistuje.",
   "kit.server.guide.notGuiding": "Tento rozhovor so Sprievodcom u\u017E skon\u010Dil.",
@@ -451,9 +454,12 @@ function previewHandlers(options) {
     listSessions: () => json([session]),
     revokeSession: () => noContent(),
     listSystemSettings: () => json(settings.map(saidIn)),
+    // DEV-779 — as the server: the default value saved back is the default again, with nobody's change on it.
     updateSystemSetting: ({ params, body }) => {
       const row = settings.find((s) => s.key === params.key) ?? settings[0];
-      return json({ ...row && saidIn(row), value: body.value, is_default: false, updated_at: NOW, updated_by_username: me.username });
+      const value = body.value.trim();
+      if (row && value === row.value) return json({ ...saidIn(row), is_default: true, updated_at: null, updated_by_username: null });
+      return json({ ...row && saidIn(row), value, is_default: false, updated_at: NOW, updated_by_username: me.username });
     },
     listAgentSettings: () => json(roles.map((r) => agents[r.id])),
     listAgentModels: () => json([

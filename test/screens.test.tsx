@@ -3,7 +3,7 @@
 // miesta…“ and „Chcel by som mať všade možnosť vrátiť sa na predchádzajúcu obrazovku … hore máme šípku do lava a
 // napísaný názov predchádzajúcej obrazovky.“ — „Chcem aby tieto nastavenia boli založené aj pre všetky nové projekty.“
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { Link, Route, useLocation } from "react-router-dom";
+import { Link, Route, useLocation, useNavigate } from "react-router-dom";
 
 import * as kit from "../src";
 import { KitFields, KitPage, KitTable } from "../src";
@@ -16,6 +16,16 @@ const SEARCH = { label: "Hľadanie", path: "/search", icon: "🔎" };
 function Where() {
   const location = useLocation();
   return <output aria-label="adresa">{`${location.pathname}${location.search}`}</output>;
+}
+
+/** A form that, once saved, goes on to the saved item in its place — `navigate(…, { replace: true })`. */
+function SaveInPlace({ to }: { to: string }) {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(to, { replace: true })}>
+      Uložiť
+    </button>
+  );
 }
 
 const ROUTES = (
@@ -35,6 +45,23 @@ const ROUTES = (
         <KitPage title="Oblasť 7">
           <Where />
           <Link to="/areas/7/items/3">Otvoriť položku 3</Link>
+          <Link to="/areas/7/items/new">Pridať položku</Link>
+        </KitPage>
+      }
+    />
+    <Route
+      path="/areas/7/items/new"
+      element={
+        <KitPage title="Nová položka">
+          <SaveInPlace to="/areas/7/items/3/edit" />
+        </KitPage>
+      }
+    />
+    <Route
+      path="/areas/7/items/3/edit"
+      element={
+        <KitPage title="Úprava položky 3">
+          <SaveInPlace to="/areas/7/items/3" />
         </KitPage>
       }
     />
@@ -104,6 +131,26 @@ describe("back to the previous screen (KitPage)", () => {
     expect(await screen.findByRole("heading", { name: "Hľadanie" })).toBeInTheDocument();
     expect(back()).toBeNull();
     expect(useNavHistory.getState().stack.map((s) => s.label)).toEqual(["Hľadanie"]);
+  });
+
+  it("a screen that takes the place of the one before it leads back where the person came from (DEV-783)", async () => {
+    renderApp({ manifest: { nav: [AREAS] }, path: "/areas", routes: ROUTES });
+
+    fireEvent.click(await screen.findByRole("link", { name: "Otvoriť oblasť 7" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Pridať položku" }));
+    expect(await screen.findByRole("button", { name: "Späť na: Oblasť 7" })).toBeInTheDocument();
+
+    // The first save of a new item goes on to its form in place of the empty one, the next save to the item itself.
+    fireEvent.click(screen.getByRole("button", { name: "Uložiť" }));
+    await screen.findByRole("heading", { name: "Úprava položky 3" });
+    expect(screen.getByRole("button", { name: "Späť na: Oblasť 7" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Uložiť" }));
+    await screen.findByRole("heading", { name: "Položka 3" });
+
+    expect(screen.getByRole("button", { name: "Späť na: Oblasť 7" })).toBeInTheDocument();
+    expect(useNavHistory.getState().stack.map((s) => s.label)).toEqual(["Oblasti", "Oblasť 7", "Položka 3"]);
+    fireEvent.click(screen.getByRole("button", { name: "Späť na: Oblasť 7" }));
+    expect(await screen.findByRole("heading", { name: "Oblasť 7" })).toBeInTheDocument();
   });
 
   it("the screen's name for the next one is its crumb when the title is not plain text", async () => {

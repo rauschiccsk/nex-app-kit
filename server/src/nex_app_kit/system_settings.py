@@ -16,7 +16,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .errors import invalid, not_found, unavailable
+from .errors import KitError, invalid, not_found, unavailable
 from .models import SystemSetting, User
 
 logger = logging.getLogger(__name__)
@@ -188,12 +188,19 @@ class SystemSettings:
                 raise invalid("kit.server.setting.choice", params={"label": definition.label, "value": stored})
         row = db.get(SystemSetting, key)
         old = row.value if row else definition.default
-        if row is None:
-            row = SystemSetting(key=key, value=stored)
-            db.add(row)
-        row.value = stored
-        row.updated_by = user.id
-        row.updated_at = self._clock()
+        if stored == _default_of(definition):
+            # DEV-779 — the default value saved is the default again: no row, so the panel says „predvolené“ and the
+            # setting follows the app when a newer version changes its default. The app still records the change.
+            if row is not None:
+                db.delete(row)
+            row = None
+        else:
+            if row is None:
+                row = SystemSetting(key=key, value=stored)
+                db.add(row)
+            row.value = stored
+            row.updated_by = user.id
+            row.updated_at = self._clock()
         db.flush()
         self.invalidate(key)
         if self._on_change is not None and old != stored:
@@ -212,9 +219,18 @@ class SystemSettings:
             "updated_at": row.updated_at.isoformat() if row else None,
             "updated_by": str(row.updated_by) if row and row.updated_by else None,
             "updated_by_username": names.get(row.updated_by) if row and row.updated_by else None,
-            "is_default": row is None,
+            # DEV-779 — a row an older kit kept with the default value reads as the default too.
+            "is_default": row is None or row.value == _default_of(definition),
             "choices": _offer(definition),
         }
+
+
+def _default_of(definition: SettingDefinition) -> str:
+    """The setting's default as it would be stored — ``20`` for ``\" 20 \"``, ``true`` for ``áno``."""
+    try:
+        return normalize(definition, definition.default)
+    except KitError:  # a default the checks let through as it is stays as it is
+        return definition.default
 
 
 def _offer(definition: SettingDefinition) -> list[dict] | None:

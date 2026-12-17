@@ -4,7 +4,7 @@
 // 0.1.0, Vizuál 26.11.2026 — the Director: „Chcel by som mať všade možnosť vrátiť sa na predchádzajúcu obrazovku …
 // hore máme šípku do lava a napísaný názov predchádzajúcej obrazovky.“ — „…pre všetky nové projekty“.
 import { useEffect, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Page, type PageWidth } from "nex-shared";
 
 import { useKitT } from "../i18n";
@@ -26,13 +26,14 @@ export function KitBackLink({ label }: { label: string }) {
   const t = useKitT();
   const location = useLocation();
   const navigate = useNavigate();
+  const navigation = useNavigationType();
   const { stack, visit } = useNavHistory();
   const path = `${location.pathname}${location.search}`;
   const starts = useWalkStarts();
 
   useEffect(() => {
-    visit({ pathname: location.pathname, path, label }, starts.has(location.pathname));
-  }, [location.pathname, path, label, starts, visit]);
+    visit({ pathname: location.pathname, path, label }, starts.has(location.pathname), navigation === "REPLACE");
+  }, [location.pathname, path, label, starts, visit, navigation]);
 
   const at = stack.findIndex((s) => s.pathname === location.pathname);
   const previous = at > 0 ? stack[at - 1] : null;

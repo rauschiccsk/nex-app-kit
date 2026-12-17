@@ -7,6 +7,31 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.40.0
+- `[nové]` **Aplikácia otvorená z NEX Studio Visual ostáva v jednej karte** (DEV-780). Od verzie 0.30 aplikácia pri
+  štarte pustí odkaz na kartu kokpitu (DEV-702), a Chromium 145 odvtedy kokpitu nedovolí nahrať do karty aplikácie
+  novú adresu („SecurityError: … does not have permission to navigate the target frame“). V UAT NEX DualBook
+  17.12.2026 tak každé druhé otvorenie z kokpitu otvorilo novú kartu (3 behy z 3). Kokpit (5.45.0 a novší) teraz
+  karte aplikácie pošle správu s novou adresou. Aplikácia ju nahrá sama, ale len svoju vlastnú adresu, a odpovie, takže
+  kokpit novú kartu neotvorí. Aplikácia bez tejto verzie neodpovie a kokpit otvorí novú kartu ako doteraz. Rám to robí
+  sám (`TemplateApp` aj `WebApp`), aplikácii stačí povýšiť.
+- `[oprava]` **Šípka späť vedie tam, odkiaľ človek prišiel, aj keď obrazovka nahradila predošlú** (DEV-783). Orthodox
+  Register 0.2.0: po uložení nového záznamu formulár prejde na uložený záznam s `navigate(…, { replace: true })`
+  a šípka „←“ potom viedla na prázdny formulár, ktorý v histórii prehliadača už nie je. Obrazovka nahradená takto
+  teraz zaujme krok predošlej, takže šípka vedie na obrazovku pred formulárom. Aplikácii stačí povýšiť.
+- `[oprava]` **Nastavenie uložené späť na predvolenú hodnotu je znova „predvolené“** (DEV-779). V UAT NEX DualBook
+  17.12.2026 ostal interval vrátený z 16 na 15 natrvalo „zmenené — dedo“: server riadok zapísal vždy, aj
+  s predvolenou hodnotou, a predvolené bolo len nastavenie bez riadku. Uloženie predvolenej hodnoty teraz riadok zmaže
+  (aplikácia sa o zmene dozvie ako doteraz) a nastavenie potom nasleduje predvolenú hodnotu aj vtedy, keď ju nová verzia
+  aplikácie zmení. Riadok, ktorý staršia verzia zapísala s predvolenou hodnotou, sa číta ako predvolený a údaje
+  inštalácie ostávajú bez zmeny. Náhľad Vizuálu odpovedá rovnako. Aplikácii stačí povýšiť.
+- `[oprava]` **Veta pri chýbajúcom alebo odmietnutom kóde predplatného Claude je pre používateľa** (DEV-768).
+  Orthodox Typikon 1.3.0: kňaz by si prečítal „Správca zadá nový pri zákazníkovi v kokpite a aplikáciu nasadí
+  znova.“ Teraz si prečíta „Funkcie s AI sú teraz nedostupné — ostatné časti aplikácie fungujú ďalej. Nahláste to
+  správcovi aplikácie.“ V Sprievodcovi si prečíta „Sprievodca je teraz nedostupný — …“ (slovensky, maďarsky aj
+  anglicky). Čo urobí ICC (zadá nový kód pri zákazníkovi v NEX Studio Visual a aplikáciu nasadí znova), je v logu
+  servera pri každom takom zlyhaní. Kľúče viet ani kódy zlyhaní sa nemenia, takže aplikácii stačí povýšiť.
+
 ## v0.39.0
 - `[nové]` **Skúšky servera v 8 častiach si delia prácu priebežne — voľná časť si vezme skúšky, ktoré čakajú
   v zaneprázdnenej** (DEV-764). Kostra `nsv-standard` púšťala skúšky v 8 častiach s predvoleným rozdelením pytest-xdist
