@@ -112,10 +112,25 @@ class Pseudonyms(Protocol):
 # ── finding ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
+class _FoldTable(dict[int, str]):
+    """DEV-784: each character's folded form, worked out the first time the character is seen — :func:`_fold` then
+    runs as one ``str.translate`` instead of a normalization per character (100 000 listed values are folded per
+    question)."""
+
+    def __missing__(self, code: int) -> str:
+        char = chr(code)
+        folded = unicodedata.normalize("NFD", char)[0].casefold()[:1] or char
+        self[code] = folded
+        return folded
+
+
+_FOLD_TABLE = _FoldTable()
+
+
 def _fold(text: str) -> str:
     """The text without diacritics and in small letters, character for character — the same length, so a place found
     in it is the same place in the text."""
-    return "".join(unicodedata.normalize("NFD", ch)[0].casefold()[:1] or ch for ch in text)
+    return text.translate(_FOLD_TABLE)
 
 
 _EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])")
@@ -224,16 +239,64 @@ def _needle(value: str) -> re.Pattern[str]:
     return re.compile(r"(?<!\w)" + r"\s+".join(re.escape(part) for part in _fold(value).split()) + r"(?!\w)")
 
 
-def _listed(text: str, known: Mapping[str, Iterable[str]]) -> list[Finding]:
+_WORD = re.compile(r"\w+")
+
+
+@dataclass(frozen=True)
+class Listing:
+    """DEV-784 — the values an app knows, made ready once to be looked for in many texts: each value folded, filed
+    under its longest word, with every word it has.
+
+    A value is found only where each of its words stands in the text as a whole word — :func:`_needle` makes it so: a
+    word of the value ends where the value has a sign that is no letter or digit (matched as it is), a run of spaces
+    (``\\s+``) or the value's own end (``(?<!\\w)``/``(?!\\w)``). So a text is searched by a regular expression only for
+    the values all of whose words it has — not for each of the ~100 000 values an app may know (that took ~45 s a
+    question of Sprievodca in Orthodox Register). A value without a letter or digit is always searched for."""
+
+    by_word: Mapping[str, tuple[tuple[str, str, tuple[str, ...]], ...]]
+    wordless: tuple[tuple[str, str], ...]
+
+    @classmethod
+    def of(cls, known: Known) -> Listing:
+        """*known* — the values by kind (``{"person": [...], ...}``) — ready to be looked for; a :class:`Listing` as it
+        is."""
+        if isinstance(known, Listing):
+            return known
+        by_word: dict[str, list[tuple[str, str, tuple[str, ...]]]] = {}
+        wordless: list[tuple[str, str]] = []
+        for kind, values in (known or {}).items():
+            if kind not in LABELS:
+                raise ValueError(f"unknown kind of protected data {kind!r}; one of {', '.join(KINDS)}")
+            for value in {v.strip() for v in values if v and len(v.strip()) >= MIN_LISTED_LENGTH}:
+                words = tuple(dict.fromkeys(_WORD.findall(_fold(value))))
+                if words:
+                    by_word.setdefault(max(words, key=len), []).append((kind, value, words))
+                else:
+                    wordless.append((kind, value))
+        return cls({word: tuple(entries) for word, entries in by_word.items()}, tuple(wordless))
+
+    def __bool__(self) -> bool:
+        return bool(self.by_word or self.wordless)
+
+
+#: The values an app knows by kind, or the same made ready by :meth:`Listing.of`.
+Known = Mapping[str, Iterable[str]] | Listing | None
+
+
+def _listed(text: str, listing: Listing) -> list[Finding]:
     """Every whole-word occurrence of a value the app knows — without regard to small letters and diacritics."""
     folded = _fold(text)
+    words = set(_WORD.findall(folded))
+    candidates = [
+        (kind, value)
+        for word in words & listing.by_word.keys()
+        for kind, value, needed in listing.by_word[word]
+        if all(one in words for one in needed)
+    ]
     found: list[Finding] = []
-    for kind, values in known.items():
-        if kind not in LABELS:
-            raise ValueError(f"unknown kind of protected data {kind!r}; one of {', '.join(KINDS)}")
-        for value in {v.strip() for v in values if v and len(v.strip()) >= MIN_LISTED_LENGTH}:
-            for m in _needle(value).finditer(folded):
-                found.append(Finding(kind, m.start(), m.end(), text[m.start() : m.end()]))
+    for kind, value in candidates + list(listing.wordless):
+        for m in _needle(value).finditer(folded):
+            found.append(Finding(kind, m.start(), m.end(), text[m.start() : m.end()]))
     return found
 
 
@@ -291,21 +354,23 @@ def _decoded(text: str) -> Iterator[tuple[int, str, list[int], list[int]]]:
         yield depth, view, starts, ends
 
 
-def _found_in(text: str, known: Mapping[str, Iterable[str]] | None) -> list[Finding]:
-    return _shaped(text) + (_listed(text, known) if known else [])
+def _found_in(text: str, listing: Listing) -> list[Finding]:
+    return _shaped(text) + (_listed(text, listing) if listing else [])
 
 
-def find(text: str, known: Mapping[str, Iterable[str]] | None = None) -> list[Finding]:
+def find(text: str, known: Known = None) -> list[Finding]:
     """What is protected in *text*, in its order, never two findings over one place. *known* — the values the app
     knows by kind (``{"person": [...], "company": [...]}``): its people, companies, addresses, or any other value of a
-    kind it wants replaced for sure.
+    kind it wants replaced for sure; DEV-784: or the same made ready by :meth:`Listing.of`, when many texts are looked
+    through for one list.
 
     DEV-759: looked for also in *text* with its escapes undone (:func:`_decoded`) — a value a JSON text or a repr writes
     escaped is found where it stands in *text*, with its value as it is; of one place found both ways, the value with
     its escapes undone wins."""
-    found = [(finding, 0) for finding in _found_in(text, known)]
+    listing = Listing.of(known)
+    found = [(finding, 0) for finding in _found_in(text, listing)]
     for depth, view, starts, ends in _decoded(text):
-        for f in _found_in(view, known):
+        for f in _found_in(view, listing):
             found.append((Finding(f.kind, starts[f.start], ends[f.end - 1], f.value), depth))
     # a mark is no value — „heslo: [HESLO-0009]“ after the replacement is not a password left behind
     found = [(f, depth) for f, depth in found if not _MARK.fullmatch(f.value)]
@@ -318,7 +383,7 @@ def find(text: str, known: Mapping[str, Iterable[str]] | None = None) -> list[Fi
     return kept
 
 
-def kinds(text: str, known: Mapping[str, Iterable[str]] | None = None) -> dict[str, int]:
+def kinds(text: str, known: Known = None) -> dict[str, int]:
     """How many protected values of each kind *text* holds — never the values (what an app may keep or show)."""
     counts: dict[str, int] = {}
     for finding in find(text, known):
@@ -341,7 +406,7 @@ def mark(kind: str, number: int) -> str:
     return f"[{LABELS[kind]}-{number:04d}]"
 
 
-def pseudonymize(text: str, table: Pseudonyms, known: Mapping[str, Iterable[str]] | None = None) -> Protected:
+def pseudonymize(text: str, table: Pseudonyms, known: Known = None) -> Protected:
     """*text* with every protected value replaced by its mark from *table*."""
     findings = find(text, known)
     counts: dict[str, int] = {}

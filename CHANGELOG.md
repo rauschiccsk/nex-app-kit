@@ -7,6 +7,17 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.40.1
+- `[oprava]` **Ochrana údajov pred AI aj pri ~100 000 chránených hodnotách za zlomok sekundy** (DEV-784). Orthodox
+  Register 0.2.0: pri 50 000 záznamoch so 17 chránenými stĺpcami (~100 000 odlišných hodnôt) trvala otázka
+  Sprievodcu ~45 s. Každá hodnota sa v každom texte hľadala vlastným regulárnym výrazom, nad 4 096 hodnôt
+  zakaždým nanovo zostaveným, pre otázku, systémovú vetu aj obe kontroly po zámene. Teraz si otázka hodnoty
+  pripraví raz (`protected.Listing`) a výrazom hľadá len hodnoty, ktorých všetky slová v texte naozaj sú. 77 000
+  hodnôt: jedno hľadanie 14,4 s → 0,4 s. Nájde sa presne to isté ako doteraz: celé slovo, bez ohľadu na veľké a malé
+  písmená a diakritiku, ľubovoľné medzery medzi časťami, `MIN_LISTED_LENGTH` aj text s odstránenými únikovými
+  znakmi (DEV-759). Overené porovnaním so starým spôsobom na 2 500 textoch. `protected.find`, `kinds`
+  a `pseudonymize` prijmú zoznam ako doteraz, alebo pripravený `Listing`. Aplikácii stačí povýšiť.
+
 ## v0.40.0
 - `[nové]` **Aplikácia otvorená z NEX Studio Visual ostáva v jednej karte** (DEV-780). Od verzie 0.30 aplikácia pri
   štarte pustí odkaz na kartu kokpitu (DEV-702), a Chromium 145 odvtedy kokpitu nedovolí nahrať do karty aplikácie

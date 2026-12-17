@@ -260,7 +260,8 @@ class AppKit:
         with self._session_factory() as db:
             protected.forget(db, self.clock())  # holds the lock of the table of marks until the commit
             table = protected.DbPseudonyms(db, question=question, until=until)
-            lists = protected.merge(self._protected_values(db), known)
+            # DEV-784: made ready once — the question and the system sentence are replaced and checked with it.
+            lists = protected.Listing.of(protected.merge(self._protected_values(db), known))
             safe = protected.pseudonymize(prompt, table, lists)
             safe_system = protected.pseudonymize(system, table, lists) if system else None
             left = protected.find(safe.text, lists) + (protected.find(safe_system.text, lists) if safe_system else [])
