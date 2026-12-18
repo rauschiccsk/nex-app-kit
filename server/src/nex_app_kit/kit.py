@@ -62,6 +62,13 @@ class AgentChoice:
     effort: str | None
 
 
+#: What the app is told when an admin changed what an agent role runs with in Nastavenia → Agenti — ``(db, role, old,
+#: new, person)``, inside the same transaction, so the app's own record of the change (its diary) stands or falls with
+#: the change (DEV-814). NEX Archive keeps every change of its settings, the AI's model and effort among them, in its
+#: activity record; without this it could only compare the kit's tables.
+AgentChanged = Callable[[Db, str, AgentChoice, AgentChoice, User], None]
+
+
 def _utcnow() -> datetime:
     return datetime.now(UTC)
 
@@ -82,6 +89,7 @@ class AppKit:
         after_launch: str = "/",
         on_setting_change: SettingChanged | None = None,
         on_account_change: AccountChanged | None = None,
+        on_agent_change: AgentChanged | None = None,
         server_messages: Mapping[str, Mapping[str, str]] | None = None,
     ) -> None:
         definitions = list(settings)
@@ -106,6 +114,7 @@ class AppKit:
         self.clock = clock
         self.bcrypt_rounds = bcrypt_rounds
         self.after_launch = after_launch
+        self.on_agent_change = on_agent_change
         self._session_factory = session_factory
         self.settings = SystemSettings(definitions, session_factory, clock, on_change=on_setting_change)
         self.sessions = Sessions(self.settings, clock, secure_cookies, manager, on_account_change)

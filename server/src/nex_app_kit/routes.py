@@ -26,7 +26,7 @@ from . import claude, docs
 from .errors import KitError, conflict, invalid, not_found, request_language
 from .i18n import tr
 from .installation import Installation
-from .kit import ADMIN_USERNAME
+from .kit import ADMIN_USERNAME, AgentChoice
 from .layout import SIDEBAR_WIDTH, THEME_WORD
 from .manager import LaunchRefused, ManagerUnavailable, admission_problem, ticket_expiry
 from .models import AgentSetting, Session, UsedLaunchToken, User, UserLayout
@@ -579,6 +579,7 @@ def build_router(kit: AppKit) -> APIRouter:
                     f"Úsilie je jedno z: {', '.join(claude.EFFORTS)} — nie „{body.effort}“.", "KIT-AGENT-EFFORT"
                 )
             row = db.get(AgentSetting, role)
+            old = AgentChoice(model=row.model or None, effort=row.effort or None) if row else AgentChoice(None, None)
             if row is None:
                 row = AgentSetting(role=role)
                 db.add(row)
@@ -586,6 +587,11 @@ def build_router(kit: AppKit) -> APIRouter:
             row.effort = body.effort or None
             row.updated_by = admin.id
             row.updated_at = kit.clock()
+            db.flush()
+            new = AgentChoice(model=row.model, effort=row.effort)
+            # DEV-814 — the app is told before the commit: its record of the change stands or falls with it.
+            if kit.on_agent_change is not None and new != old:
+                kit.on_agent_change(db, role, old, new, admin)
             db.commit()
             return agent_read(role, row)
 

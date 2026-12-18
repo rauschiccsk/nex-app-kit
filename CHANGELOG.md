@@ -7,6 +7,16 @@ pripínajú na konkrétnu verziu. Značky pri zmenách ako v nex-shared: `[vzhľ
 
 ---
 
+## v0.41.0
+- `[nové]` **Aplikácia sa dozvie o zmene modelu a úsilia agenta** (`AppKit(on_agent_change=…)`, DEV-814). NEX Archive
+  0.1.0 zapisuje každú zmenu svojich nastavení, aj modelu a úsilia AI, do záznamu činností, ktorý sa nedá zmeniť.
+  Zmenu systémového nastavenia šablóna aplikácii hlásila (`on_setting_change`, v0.4.0), zmenu v Nastavenia → Agenti
+  (`PUT /agent-settings/{role}`) uložila bez slova. Aplikácia ju mohla zistiť len porovnávaním tabuliek šablóny, čo
+  jej zadanie aj pravidlá šablóny zakazujú. Háčik dostane `(db, rola, stará voľba, nová voľba, človek)` (voľba je
+  `AgentChoice`, `None` = predvolené aplikácie) v tej istej transakcii pred uložením, takže zápis aplikácie a zmena
+  obstoja alebo padnú spolu. Volá sa len pri skutočnej zmene a po kontrole voľby. Aplikácia bez háčika ukladá ako
+  doteraz; stačí povýšiť.
+
 ## v0.40.2
 - `[oprava]` **Porušenie obmedzenia databázy je pri každom ovládači `IntegrityError`, aj pri pg8000** (DEV-785).
   Orthodox Register 0.2.0: zmazanie správcu, na ktorého ukazuje záznam aplikácie (cudzí kľúč na `kit_users`),

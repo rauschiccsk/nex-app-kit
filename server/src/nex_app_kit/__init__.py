@@ -5,7 +5,7 @@ from .background import BackgroundWork, BackgroundWorkState
 from .conversations import conversation_routes
 from .errors import KitError, request_language
 from .i18n import load_server_messages, tr
-from .kit import ADMIN_USERNAME, AgentChoice, AppKit
+from .kit import ADMIN_USERNAME, AgentChanged, AgentChoice, AppKit
 from .layout import SIDEBAR_WIDTH, Limit
 from .manager import Identity, ManagerLink, ManagerLinkError, ManagerUnavailable
 from .manifest import AgentRole, Manifest, ManifestError, load_manifest, manifest_from_data
@@ -25,6 +25,7 @@ __all__ = [
     "SIDEBAR_WIDTH",
     "AccountChanged",
     "AccountEvent",
+    "AgentChanged",
     "AgentChoice",
     "AgentRole",
     "AppKit",

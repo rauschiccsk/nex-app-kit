@@ -158,7 +158,8 @@ Aplikácia má dve roly: `admin` (Správca) a `user` (Používateľ). Dĺžku he
 
 - **Používatelia** a nové heslo inému — len `admin`.
 - **Systémové nastavenia** vidí každý, mení len `admin`; zmena platí najneskôr do 30 sekúnd (tak to hovorí aj panel Systém).
-- **Agenti** platia pre celú aplikáciu — vidí a mení ich len `admin`.
+- **Agenti** platia pre celú aplikáciu — vidí a mení ich len `admin`. O každej zmene modelu či úsilia sa aplikácia
+  dozvie (`AppKit(on_agent_change=…)`, starú a novú `AgentChoice`) v tej istej transakcii ako uloženie (od v0.41.0).
 - **Relácie** — `admin` vidí a ruší všetky, `user` vidí len svoje. Zoznam ukazuje len relácie, ktoré ešte platia; relácia,
   ktorej uplynula nečinnosť alebo najdlhší čas, sa v ňom neukáže a pri ďalšom prihlásení kohokoľvek sa zmaže (DEV-753).
 - **Ako začať** vidí každý prihlásený.

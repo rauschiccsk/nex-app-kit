@@ -213,6 +213,7 @@ def make_app(factory: sessionmaker) -> Callable[..., App]:
         deploy: str | None = DEPLOY,
         on_setting_change=None,
         on_account_change=None,
+        on_agent_change=None,
         languages: list[str] | None = None,
         server_messages: dict | None = None,
         web: bool = False,
@@ -244,6 +245,7 @@ def make_app(factory: sessionmaker) -> Callable[..., App]:
             bcrypt_rounds=TEST_ROUNDS,
             on_setting_change=on_setting_change,
             on_account_change=on_account_change,
+            on_agent_change=on_agent_change,
             server_messages=server_messages,
         )
         client = TestClient(build_app(kit), base_url="https://testserver")
